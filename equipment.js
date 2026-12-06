@@ -1,7 +1,9 @@
 // Librería vectorial ampliada — Diagramas con Mr. White
 window.LAB_CATEGORIES = [
   { id: 'all', label: 'Todo' },
-  { id: 'cristaleria', label: 'Cristalería y Lab' },
+  { id: 'cristaleria', label: 'Cristalería' },
+  { id: 'volumetrico', label: 'Volumétrico' },
+  { id: 'calor_frio', label: 'Calor y Frío' },
   { id: 'instrumental', label: 'Instrumental' },
   { id: 'biologia', label: 'Biología' },
   { id: 'fisica', label: 'Física' },
@@ -87,7 +89,7 @@ window.LAB_EQUIPMENT = [
     }
   },
   {
-    id: 'volumetric', name: 'Matraz aforado', category: 'cristaleria', w: 100, h: 155, hasLiquid: true, defaultLiquid: 60,
+    id: 'volumetric', name: 'Matraz aforado', category: 'volumetrico', w: 100, h: 155, hasLiquid: true, defaultLiquid: 60,
     render(p, uid) {
       const inner = 'M45,18 L45,74 C22,82 18,118 28,136 L72,136 C82,118 78,82 55,74 L55,18 Z';
       return `
@@ -109,7 +111,7 @@ window.LAB_EQUIPMENT = [
     }
   },
   {
-    id: 'cylinder', name: 'Probeta graduada', category: 'cristaleria', w: 65, h: 175, hasLiquid: true, defaultLiquid: 65,
+    id: 'cylinder', name: 'Probeta graduada', category: 'volumetrico', w: 65, h: 175, hasLiquid: true, defaultLiquid: 65,
     render(p, uid) {
       const inner = 'M22,16 L22,152 L43,152 L43,16 Z';
       return `
@@ -151,7 +153,7 @@ window.LAB_EQUIPMENT = [
     }
   },
   {
-    id: 'burette', name: 'Bureta con llave', category: 'cristaleria', w: 50, h: 215, hasLiquid: true, defaultLiquid: 70,
+    id: 'burette', name: 'Bureta con llave', category: 'volumetrico', w: 50, h: 215, hasLiquid: true, defaultLiquid: 70,
     render(p, uid) {
       const inner = 'M19,12 L19,158 L31,158 L31,12 Z';
       return `
@@ -163,7 +165,7 @@ window.LAB_EQUIPMENT = [
     }
   },
   {
-    id: 'pipette', name: 'Pipeta aforada', category: 'cristaleria', w: 36, h: 195, hasLiquid: false,
+    id: 'pipette', name: 'Pipeta aforada', category: 'volumetrico', w: 36, h: 195, hasLiquid: false,
     render() {
       return `
         <path d="M15,10 L15,64 C8,72 8,108 15,116 L15,172 L17,188 L19,188 L21,172 L21,116 C28,108 28,72 21,64 L21,10 Z" fill="rgba(224,242,254,0.25)" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
@@ -229,7 +231,7 @@ window.LAB_EQUIPMENT = [
     }
   },
   {
-    id: 'condenser', name: 'Condensador', category: 'cristaleria', w: 170, h: 64, hasLiquid: false,
+    id: 'condenser', name: 'Refrigerante Liebig', category: 'calor_frio', w: 170, h: 64, hasLiquid: false,
     render() {
       return `
         <rect x="26" y="16" width="118" height="32" rx="6" fill="rgba(186,230,253,0.45)" stroke="#1e293b" stroke-width="2.2"/>
@@ -240,7 +242,7 @@ window.LAB_EQUIPMENT = [
     }
   },
   {
-    id: 'bunsen', name: 'Mechero Bunsen', category: 'cristaleria', w: 90, h: 165, hasFlame: true, defaultFlame: true,
+    id: 'bunsen', name: 'Mechero Bunsen', category: 'calor_frio', w: 90, h: 165, hasFlame: true, defaultFlame: true,
     render(p) {
       const flame = p.flame !== false ? `
         <path d="M45,10 C32,34 32,58 45,66 C58,58 58,34 45,10 Z" fill="#38bdf8" fill-opacity="0.85" stroke="#0284c7" stroke-width="1.4"/>
@@ -265,7 +267,7 @@ window.LAB_EQUIPMENT = [
     }
   },
   {
-    id: 'tripod', name: 'Trípode con rejilla', category: 'cristaleria', w: 130, h: 110, hasLiquid: false,
+    id: 'tripod', name: 'Trípode con rejilla', category: 'calor_frio', w: 130, h: 110, hasLiquid: false,
     render() {
       return `
         <rect x="16" y="10" width="98" height="7" rx="2" fill="#cbd5e1" stroke="#1e293b" stroke-width="2"/>
@@ -291,6 +293,149 @@ window.LAB_EQUIPMENT = [
         <path d="M68,14 L52,52" stroke="#94a3b8" stroke-width="11" stroke-linecap="round"/>
         <path d="M16,44 Q16,80 42,82 L68,82 Q94,80 94,44 Z" fill="#f8fafc" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"/>
         <ellipse cx="55" cy="44" rx="39" ry="7" fill="#e2e8f0" stroke="#1e293b" stroke-width="2.2"/>`;
+    }
+  },
+
+  // ================= MATERIAL VOLUMÉTRICO NUEVO =================
+  {
+    id: 'pipette_grad', name: 'Pipeta graduada', category: 'volumetrico', w: 34, h: 195, hasLiquid: true, defaultLiquid: 55,
+    render(p, uid) {
+      const inner = 'M13,18 L13,166 L21,166 L21,18 Z';
+      return `
+        ${glassDefs(uid, inner)}
+        ${liquidRect(uid, p.liquid, p.liquidColor, 12, 22, 10, 144)}
+        <path d="M12,12 L12,166 L15,186 L19,186 L22,166 L22,12 Z" fill="rgba(224,242,254,0.22)" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+        <g stroke="#334155" stroke-width="1.2">
+          <line x1="15" y1="32" x2="22" y2="32"/><line x1="15" y1="52" x2="22" y2="52"/>
+          <line x1="15" y1="72" x2="22" y2="72"/><line x1="15" y1="92" x2="22" y2="92"/>
+          <line x1="15" y1="112" x2="22" y2="112"/><line x1="15" y1="132" x2="22" y2="132"/>
+          <line x1="15" y1="152" x2="22" y2="152"/>
+        </g>`;
+    }
+  },
+  {
+    id: 'propipette', name: 'Propipeta / Pera', category: 'volumetrico', w: 72, h: 110, hasLiquid: false,
+    render(p) {
+      const c = p.accentColor || '#dc2626';
+      return `
+        <rect x="31" y="10" width="10" height="14" rx="2" fill="${c}" stroke="#1e293b" stroke-width="2"/>
+        <circle cx="36" cy="48" r="24" fill="${c}" stroke="#1e293b" stroke-width="2.4"/>
+        <rect x="30" y="70" width="12" height="26" rx="3" fill="${c}" stroke="#1e293b" stroke-width="2"/>
+        <path d="M36,76 L56,76" stroke="${c}" stroke-width="8" stroke-linecap="round"/>
+        <circle cx="58" cy="76" r="5" fill="${c}" stroke="#1e293b" stroke-width="1.8"/>`;
+    }
+  },
+  {
+    id: 'pycnometer', name: 'Picnómetro', category: 'volumetrico', w: 74, h: 120, hasLiquid: true, defaultLiquid: 80,
+    render(p, uid) {
+      const inner = 'M28,36 L28,46 C14,56 14,96 28,108 L46,108 C60,96 60,56 46,46 L46,36 Z';
+      return `
+        ${glassDefs(uid, inner)}
+        ${liquidRect(uid, p.liquid, p.liquidColor, 14, 36, 46, 72)}
+        <path d="M27,34 L27,46 C14,56 14,98 28,110 L46,110 C60,98 60,56 47,46 L47,34" fill="rgba(224,242,254,0.2)" stroke="#1e293b" stroke-width="2.3"/>
+        <path d="M32,12 L42,12 L45,34 L29,34 Z" fill="#cbd5e1" stroke="#1e293b" stroke-width="2"/>
+        <line x1="37" y1="8" x2="37" y2="36" stroke="#1e293b" stroke-width="1.6"/>`;
+    }
+  },
+  {
+    id: 'syringe', name: 'Jeringa graduada', category: 'volumetrico', w: 54, h: 175, hasLiquid: true, defaultLiquid: 50,
+    render(p, uid) {
+      const inner = 'M17,56 L17,138 L37,138 L37,56 Z';
+      return `
+        ${glassDefs(uid, inner)}
+        ${liquidRect(uid, p.liquid, p.liquidColor, 16, 56, 22, 82)}
+        <rect x="24" y="14" width="6" height="44" fill="#94a3b8" stroke="#1e293b" stroke-width="1.8"/>
+        <rect x="14" y="10" width="26" height="6" rx="2" fill="#475569" stroke="#1e293b" stroke-width="1.8"/>
+        <rect x="16" y="54" width="22" height="86" rx="2" fill="rgba(224,242,254,0.2)" stroke="#1e293b" stroke-width="2.2"/>
+        <rect x="12" y="52" width="30" height="5" rx="2" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.6"/>
+        <line x1="27" y1="140" x2="27" y2="168" stroke="#475569" stroke-width="2"/>`;
+    }
+  },
+
+  // ================= CALENTAMIENTO Y ENFRIAMIENTO NUEVO =================
+  {
+    id: 'heating_mantle', name: 'Manta de calentamiento', category: 'calor_frio', w: 135, h: 95, hasLiquid: false,
+    render(p) {
+      const c = p.accentColor || '#0284c7';
+      return `
+        <path d="M18,28 Q67.5,72 117,28 L124,80 L11,80 Z" fill="${c}" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
+        <ellipse cx="67.5" cy="28" rx="49.5" ry="10" fill="#fed7aa" stroke="#ea580c" stroke-width="2.2"/>
+        <circle cx="96" cy="62" r="7" fill="#f8fafc" stroke="#1e293b" stroke-width="1.8"/>
+        <circle cx="34" cy="62" r="4.5" fill="#ef4444" stroke="#0f172a" stroke-width="1.4"/>`;
+    }
+  },
+  {
+    id: 'alcohol_lamp', name: 'Mechero de alcohol', category: 'calor_frio', w: 86, h: 120, hasFlame: true, defaultFlame: true,
+    render(p) {
+      const flame = p.flame !== false ? `
+        <path d="M43,10 C32,26 32,42 43,48 C54,42 54,26 43,10 Z" fill="#f97316" fill-opacity="0.88" stroke="#ea580c" stroke-width="1.2"/>
+        <path d="M43,22 C38,32 38,42 43,47 C48,42 48,32 43,22 Z" fill="#fef08a"/>` : '';
+      return `
+        ${flame}
+        <rect x="37" y="48" width="12" height="10" rx="2" fill="#94a3b8" stroke="#1e293b" stroke-width="1.8"/>
+        <path d="M26,58 L60,58 L70,104 Q70,110 62,110 L24,110 Q16,110 16,104 Z" fill="rgba(186,230,253,0.4)" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M22,82 L64,82 L67,104 L19,104 Z" fill="#38bdf8" fill-opacity="0.5"/>`;
+    }
+  },
+  {
+    id: 'oven', name: 'Estufa / Horno secado', category: 'calor_frio', w: 145, h: 130, hasLiquid: false,
+    render() {
+      return `
+        <rect x="14" y="14" width="117" height="104" rx="8" fill="#e2e8f0" stroke="#1e293b" stroke-width="2.5"/>
+        <rect x="26" y="26" width="93" height="58" rx="4" fill="#334155" stroke="#1e293b" stroke-width="2"/>
+        <line x1="32" y1="48" x2="113" y2="48" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="32" y1="68" x2="113" y2="68" stroke="#94a3b8" stroke-width="2"/>
+        <rect x="26" y="92" width="44" height="16" rx="3" fill="#0f172a"/>
+        <text x="48" y="103" font-size="9" font-family="monospace" fill="#f97316" font-weight="800" text-anchor="middle">105°C</text>`;
+    }
+  },
+  {
+    id: 'muffle', name: 'Mufla (Alta Temp.)', category: 'calor_frio', w: 145, h: 130, hasLiquid: false,
+    render() {
+      return `
+        <rect x="14" y="14" width="117" height="104" rx="6" fill="#475569" stroke="#0f172a" stroke-width="2.5"/>
+        <rect x="30" y="28" width="85" height="52" rx="4" fill="#7c2d12" stroke="#1e293b" stroke-width="2.2"/>
+        <rect x="44" y="38" width="57" height="32" rx="2" fill="#f97316" fill-opacity="0.75"/>
+        <rect x="28" y="90" width="50" height="18" rx="3" fill="#0f172a"/>
+        <text x="53" y="102" font-size="9" font-family="monospace" fill="#fbbf24" font-weight="800" text-anchor="middle">900°C</text>`;
+    }
+  },
+  {
+    id: 'ice_bath', name: 'Baño de hielo', category: 'calor_frio', w: 140, h: 88, hasLiquid: false,
+    render() {
+      return `
+        <path d="M16,22 L124,22 L114,76 Q112,80 106,80 L34,80 Q28,80 26,76 Z" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.4" stroke-linejoin="round"/>
+        <rect x="28" y="28" width="20" height="16" rx="3" transform="rotate(-12 38 36)" fill="#ffffff" stroke="#38bdf8" stroke-width="1.8"/>
+        <rect x="58" y="30" width="22" height="16" rx="3" transform="rotate(10 69 38)" fill="#ffffff" stroke="#38bdf8" stroke-width="1.8"/>
+        <rect x="88" y="27" width="20" height="16" rx="3" transform="rotate(-8 98 35)" fill="#ffffff" stroke="#38bdf8" stroke-width="1.8"/>
+        <rect x="42" y="48" width="20" height="15" rx="3" transform="rotate(6 52 55)" fill="#ffffff" stroke="#38bdf8" stroke-width="1.8"/>
+        <rect x="74" y="49" width="20" height="15" rx="3" transform="rotate(-14 84 56)" fill="#ffffff" stroke="#38bdf8" stroke-width="1.8"/>`;
+    }
+  },
+  {
+    id: 'chiller', name: 'Criostato / Baño frío', category: 'calor_frio', w: 150, h: 105, hasLiquid: false,
+    render() {
+      return `
+        <rect x="14" y="14" width="122" height="80" rx="8" fill="#dbeafe" stroke="#1e293b" stroke-width="2.5"/>
+        <rect x="26" y="22" width="98" height="30" rx="4" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/>
+        <rect x="26" y="62" width="52" height="20" rx="3" fill="#0f172a"/>
+        <text x="52" y="75" font-size="9" font-family="monospace" fill="#38bdf8" font-weight="800" text-anchor="middle">-20.0°C</text>
+        <text x="108" y="77" font-size="18" fill="#0284c7" font-weight="900" text-anchor="middle">❄</text>`;
+    }
+  },
+  {
+    id: 'condenser_allihn', name: 'Refrigerante de bolas', category: 'calor_frio', w: 66, h: 175, hasLiquid: false,
+    render() {
+      return `
+        <rect x="18" y="24" width="30" height="126" rx="6" fill="rgba(186,230,253,0.45)" stroke="#1e293b" stroke-width="2.2"/>
+        <circle cx="33" cy="48" r="9" fill="#e0f2fe" stroke="#1e293b" stroke-width="1.6"/>
+        <circle cx="33" cy="74" r="9" fill="#e0f2fe" stroke="#1e293b" stroke-width="1.6"/>
+        <circle cx="33" cy="100" r="9" fill="#e0f2fe" stroke="#1e293b" stroke-width="1.6"/>
+        <circle cx="33" cy="126" r="9" fill="#e0f2fe" stroke="#1e293b" stroke-width="1.6"/>
+        <line x1="33" y1="8" x2="33" y2="24" stroke="#1e293b" stroke-width="4"/>
+        <line x1="33" y1="150" x2="33" y2="167" stroke="#1e293b" stroke-width="4"/>
+        <line x1="6" y1="40" x2="18" y2="40" stroke="#1e293b" stroke-width="3"/>
+        <line x1="48" y1="136" x2="60" y2="136" stroke="#1e293b" stroke-width="3"/>`;
     }
   },
 
@@ -349,7 +494,7 @@ window.LAB_EQUIPMENT = [
     }
   },
   {
-    id: 'hotplate', name: 'Plancha / Agitador', category: 'instrumental', w: 150, h: 72, hasLiquid: false,
+    id: 'hotplate', name: 'Plancha / Agitador', category: 'calor_frio', w: 150, h: 72, hasLiquid: false,
     render() {
       return `
         <rect x="18" y="8" width="114" height="10" rx="3" fill="#e2e8f0" stroke="#1e293b" stroke-width="2.2"/>
@@ -372,7 +517,7 @@ window.LAB_EQUIPMENT = [
     }
   },
   {
-    id: 'waterbath', name: 'Baño María', category: 'instrumental', w: 155, h: 95, hasLiquid: true, defaultLiquid: 60,
+    id: 'waterbath', name: 'Baño María', category: 'calor_frio', w: 155, h: 95, hasLiquid: true, defaultLiquid: 60,
     render(p, uid) {
       const inner = 'M22,18 L133,18 L133,56 L22,56 Z';
       return `
