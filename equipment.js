@@ -182,6 +182,127 @@ window.LAB_EQUIPMENT = [
     }
   },
   {
+    id: 'buchner_funnel', name: 'Embudo Büchner', category: 'cristaleria', w: 96, h: 120, hasLiquid: false,
+    render() {
+      return `
+        <rect x="16" y="16" width="64" height="36" rx="3" fill="#f8fafc" stroke="#1e293b" stroke-width="2.4"/>
+        <line x1="20" y1="36" x2="76" y2="36" stroke="#94a3b8" stroke-width="2" stroke-dasharray="3 3"/>
+        <polygon points="16,52 80,52 54,72 42,72" fill="#f8fafc" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M42,72 L42,108 L54,100 L54,72" fill="#f8fafc" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>`;
+    }
+  },
+  {
+    id: 'membrane_filter', name: 'Porta-filtro vacío', category: 'cristaleria', w: 90, h: 145, hasLiquid: true, defaultLiquid: 45,
+    render(p, uid) {
+      const inner = 'M22,16 L68,16 L68,66 L22,66 Z';
+      return `
+        ${glassDefs(uid, inner)}
+        ${liquidRect(uid, p.liquid, p.liquidColor, 20, 18, 50, 48)}
+        <rect x="20" y="14" width="50" height="54" rx="3" fill="rgba(224,242,254,0.2)" stroke="#1e293b" stroke-width="2.2"/>
+        <rect x="14" y="68" width="62" height="10" rx="3" fill="#0284c7" stroke="#1e293b" stroke-width="2"/>
+        <line x1="18" y1="73" x2="72" y2="73" stroke="#ffffff" stroke-width="2" stroke-dasharray="4 2"/>
+        <polygon points="24,78 66,78 50,104 40,104" fill="rgba(224,242,254,0.25)" stroke="#1e293b" stroke-width="2.2"/>
+        <rect x="40" y="104" width="10" height="30" fill="rgba(224,242,254,0.25)" stroke="#1e293b" stroke-width="2"/>`;
+    }
+  },
+  {
+    id: 'hplc_filter', name: 'Filtro de jeringa HPLC', category: 'cristaleria', w: 74, h: 80, hasLiquid: false,
+    render(p) {
+      const c = p.accentColor || '#0284c7';
+      return `
+        <rect x="32" y="8" width="10" height="14" rx="2" fill="#e2e8f0" stroke="#1e293b" stroke-width="2"/>
+        <ellipse cx="37" cy="38" rx="26" ry="16" fill="${c}" stroke="#1e293b" stroke-width="2.4"/>
+        <ellipse cx="37" cy="38" rx="18" ry="9" fill="#ffffff" fill-opacity="0.28"/>
+        <text x="37" y="41" font-size="8" font-family="sans-serif" font-weight="900" fill="#ffffff" text-anchor="middle">0.22µm</text>
+        <polygon points="33,54 41,54 39,72 35,72" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.8"/>`;
+    }
+  },
+  {
+    id: 'pasteur_pipette', name: 'Pipeta Pasteur', category: 'volumetrico', w: 36, h: 185, hasLiquid: false,
+    render(p) {
+      const c = p.accentColor || '#dc2626';
+      return `
+        <path d="M11,26 C11,8 25,8 25,26 L25,44 L11,44 Z" fill="${c}" stroke="#1e293b" stroke-width="2"/>
+        <path d="M13,44 L13,114 L16,138 L17,174 L19,174 L20,138 L23,114 L23,44 Z" fill="rgba(224,242,254,0.3)" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>`;
+    }
+  },
+  {
+    id: 'eppendorf', name: 'Tubo Eppendorf (1.5 mL)', category: 'biologia', w: 56, h: 125, hasLiquid: true, defaultLiquid: 55,
+    render(p, uid) {
+      const inner = 'M18,32 L38,32 L38,76 L30,108 L26,108 L18,76 Z';
+      return `
+        ${glassDefs(uid, inner)}
+        ${liquidRect(uid, p.liquid, p.liquidColor, 16, 32, 24, 78)}
+        <path d="M16,22 L40,22 L40,30 L16,30 Z" fill="#cbd5e1" stroke="#1e293b" stroke-width="2"/>
+        <path d="M40,26 Q47,26 47,36 L40,36" fill="none" stroke="#1e293b" stroke-width="2"/>
+        <path d="M18,30 L18,76 L26,110 L30,110 L38,76 L38,30 Z" fill="rgba(224,242,254,0.22)" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round"/>`;
+    }
+  },
+  {
+    id: 'falcon_tube', name: 'Tubo Falcon (15/50 mL)', category: 'biologia', w: 58, h: 165, hasLiquid: true, defaultLiquid: 60,
+    render(p, uid) {
+      const inner = 'M16,34 L42,34 L42,120 L31,150 L27,150 L16,120 Z';
+      return `
+        ${glassDefs(uid, inner)}
+        ${liquidRect(uid, p.liquid, p.liquidColor, 14, 34, 30, 118)}
+        <rect x="13" y="14" width="32" height="18" rx="3" fill="#0284c7" stroke="#1e293b" stroke-width="2.2"/>
+        <path d="M16,32 L16,120 L27,152 L31,152 L42,120 L42,32 Z" fill="rgba(224,242,254,0.2)" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round"/>
+        <g stroke="#475569" stroke-width="1.2">
+          <line x1="28" y1="54" x2="40" y2="54"/><line x1="28" y1="74" x2="40" y2="74"/>
+          <line x1="28" y1="94" x2="40" y2="94"/><line x1="28" y1="114" x2="40" y2="114"/>
+        </g>`;
+    }
+  },
+  {
+    id: 'mobile_phase', name: 'Reservorio Fase Móvil', category: 'cristaleria', w: 96, h: 150, hasLiquid: true, defaultLiquid: 70,
+    render(p, uid) {
+      const inner = 'M20,44 L76,44 L76,134 Q76,140 70,140 L26,140 Q20,140 20,134 Z';
+      return `
+        ${glassDefs(uid, inner)}
+        ${liquidRect(uid, p.liquid, p.liquidColor, 18, 44, 60, 96)}
+        <path d="M36,24 L36,36 L20,46 L20,134 Q20,140 26,140 L70,140 Q76,140 76,134 L76,46 L60,36 L60,24 Z" fill="rgba(224,242,254,0.18)" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
+        <rect x="33" y="14" width="30" height="12" rx="2" fill="#0284c7" stroke="#1e293b" stroke-width="2"/>
+        <path d="M44,14 L44,4 L64,4" fill="none" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round"/>
+        <line x1="44" y1="26" x2="44" y2="128" stroke="#94a3b8" stroke-width="2"/>`;
+    }
+  },
+  {
+    id: 'solvent_bottle', name: 'Botella de Solvente', category: 'cristaleria', w: 86, h: 145, hasLiquid: true, defaultLiquid: 65,
+    render(p, uid) {
+      const inner = 'M18,46 L68,46 L68,132 L18,132 Z';
+      return `
+        ${glassDefs(uid, inner)}
+        ${liquidRect(uid, p.liquid, p.liquidColor, 16, 46, 54, 86)}
+        <rect x="32" y="12" width="22" height="14" rx="2" fill="#dc2626" stroke="#1e293b" stroke-width="2"/>
+        <path d="M32,26 L32,36 L18,48 L18,132 Q18,137 24,137 L62,137 Q68,137 68,132 L68,48 L54,36 L54,26 Z" fill="rgba(224,242,254,0.16)" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
+        <rect x="23" y="72" width="40" height="28" rx="3" fill="#ffffff" stroke="#1e293b" stroke-width="1.4"/>
+        <text x="43" y="89" font-size="8" font-family="sans-serif" font-weight="900" fill="#0f172a" text-anchor="middle">SOLVENTE</text>`;
+    }
+  },
+  {
+    id: 'wash_bottle', name: 'Pizeta / Frasco lavador', category: 'cristaleria', w: 96, h: 150, hasLiquid: true, defaultLiquid: 60,
+    render(p, uid) {
+      const inner = 'M22,52 L66,52 L66,134 L22,134 Z';
+      return `
+        ${glassDefs(uid, inner)}
+        ${liquidRect(uid, p.liquid, p.liquidColor, 20, 52, 48, 82)}
+        <rect x="34" y="28" width="20" height="12" rx="2" fill="#0284c7" stroke="#1e293b" stroke-width="2"/>
+        <path d="M44,28 L44,12 Q44,6 52,8 L84,22" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+        <path d="M34,40 L22,52 L22,134 Q22,139 28,139 L60,139 Q66,139 66,134 L66,52 L54,40 Z" fill="rgba(241,245,249,0.35)" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>`;
+    }
+  },
+  {
+    id: 'hplc_vial', name: 'Vial HPLC (2 mL)', category: 'cristaleria', w: 46, h: 92, hasLiquid: true, defaultLiquid: 65,
+    render(p, uid) {
+      const inner = 'M12,30 L34,30 L34,78 L12,78 Z';
+      return `
+        ${glassDefs(uid, inner)}
+        ${liquidRect(uid, p.liquid, p.liquidColor, 10, 30, 26, 48)}
+        <rect x="13" y="10" width="20" height="12" rx="2" fill="#0284c7" stroke="#1e293b" stroke-width="1.8"/>
+        <path d="M15,22 L12,30 L12,78 Q12,82 16,82 L30,82 Q34,82 34,78 L34,30 L31,22 Z" fill="rgba(224,242,254,0.22)" stroke="#1e293b" stroke-width="2.1"/>`;
+    }
+  },
+  {
     id: 'sepfunnel', name: 'Embudo de separación', category: 'cristaleria', w: 84, h: 175, hasLiquid: true, defaultLiquid: 55,
     render(p, uid) {
       const inner = 'M36,22 L36,36 C16,52 14,90 36,120 L48,120 C70,90 68,52 48,36 L48,22 Z';
@@ -440,6 +561,92 @@ window.LAB_EQUIPMENT = [
   },
 
   // ================= EQUIPOS INSTRUMENTALES =================
+  {
+    id: 'microcentrifuge', name: 'Microcentrífuga', category: 'instrumental', w: 135, h: 110, hasLiquid: false,
+    render(p) {
+      const c = p.accentColor || '#0284c7';
+      return `
+        <path d="M22,22 Q67.5,8 113,22 L122,48 L13,48 Z" fill="#e2e8f0" stroke="#1e293b" stroke-width="2.3" stroke-linejoin="round"/>
+        <rect x="13" y="48" width="109" height="48" rx="6" fill="#f8fafc" stroke="#1e293b" stroke-width="2.4"/>
+        <rect x="22" y="58" width="50" height="24" rx="3" fill="#0f172a"/>
+        <text x="47" y="74" font-size="9" font-family="monospace" fill="#4ade80" font-weight="800" text-anchor="middle">14000 RPM</text>
+        <circle cx="96" cy="70" r="10" fill="${c}" stroke="#1e293b" stroke-width="1.8"/>`;
+    }
+  },
+  {
+    id: 'vacuum_pump', name: 'Bomba de vacío', category: 'instrumental', w: 150, h: 105, hasLiquid: false,
+    render(p) {
+      const c = p.accentColor || '#334155';
+      return `
+        <rect x="14" y="34" width="76" height="52" rx="8" fill="${c}" stroke="#0f172a" stroke-width="2.4"/>
+        <rect x="90" y="42" width="46" height="38" rx="4" fill="#cbd5e1" stroke="#1e293b" stroke-width="2.2"/>
+        <circle cx="113" cy="24" r="14" fill="#f8fafc" stroke="#1e293b" stroke-width="2.2"/>
+        <line x1="113" y1="24" x2="120" y2="16" stroke="#dc2626" stroke-width="2"/>
+        <line x1="113" y1="38" x2="113" y2="42" stroke="#1e293b" stroke-width="3"/>`;
+    }
+  },
+  {
+    id: 'vortex', name: 'Agitador Vórtex', category: 'instrumental', w: 105, h: 95, hasLiquid: false,
+    render(p) {
+      const c = p.accentColor || '#0284c7';
+      return `
+        <ellipse cx="52.5" cy="22" rx="18" ry="8" fill="#1e293b"/>
+        <rect x="46" y="28" width="13" height="10" fill="#64748b"/>
+        <path d="M18,38 L87,38 L95,82 L10,82 Z" fill="${c}" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
+        <circle cx="52.5" cy="62" r="9" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>`;
+    }
+  },
+  {
+    id: 'sonicator', name: 'Sonicador / Ultrasónico', category: 'instrumental', w: 155, h: 100, hasLiquid: true, defaultLiquid: 60,
+    render(p, uid) {
+      const inner = 'M20,18 L135,18 L135,54 L20,54 Z';
+      return `
+        ${glassDefs(uid, inner)}
+        ${liquidRect(uid, p.liquid, p.liquidColor, 18, 18, 119, 36)}
+        <rect x="14" y="16" width="127" height="72" rx="6" fill="none" stroke="#1e293b" stroke-width="2.5"/>
+        <rect x="14" y="52" width="127" height="36" rx="4" fill="#e2e8f0" stroke="#1e293b" stroke-width="2.2"/>
+        <rect x="26" y="61" width="46" height="18" rx="3" fill="#0f172a"/>
+        <text x="49" y="73" font-size="8" font-family="monospace" fill="#38bdf8" font-weight="800" text-anchor="middle">40 kHz</text>`;
+    }
+  },
+  {
+    id: 'gc_system', name: 'Cromatógrafo de Gases (GC)', category: 'instrumental', w: 160, h: 125, hasLiquid: false,
+    render() {
+      return `
+        <rect x="14" y="22" width="132" height="90" rx="6" fill="#f8fafc" stroke="#1e293b" stroke-width="2.5"/>
+        <rect x="24" y="34" width="54" height="66" rx="4" fill="#e2e8f0" stroke="#1e293b" stroke-width="2"/>
+        <rect x="86" y="34" width="48" height="28" rx="3" fill="#0f172a"/>
+        <polyline points="90,56 98,56 102,42 106,56 114,56 118,46 122,56 130,56" fill="none" stroke="#38bdf8" stroke-width="1.8"/>
+        <circle cx="96" cy="84" r="6" fill="#10b981" stroke="#0f172a" stroke-width="1.4"/>
+        <circle cx="118" cy="84" r="6" fill="#f59e0b" stroke="#0f172a" stroke-width="1.4"/>`;
+    }
+  },
+  {
+    id: 'ftir', name: 'Espectrofotómetro FTIR', category: 'instrumental', w: 165, h: 110, hasLiquid: false,
+    render() {
+      return `
+        <path d="M16,38 L149,38 L156,96 L9,96 Z" fill="#f1f5f9" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"/>
+        <rect x="28" y="20" width="46" height="18" rx="3" fill="#cbd5e1" stroke="#1e293b" stroke-width="2"/>
+        <rect x="82" y="48" width="60" height="30" rx="4" fill="#0f172a"/>
+        <polyline points="86,54 94,54 98,72 104,54 114,54 120,70 126,54 138,54" fill="none" stroke="#f472b6" stroke-width="1.8"/>`;
+    }
+  },
+  {
+    id: 'rotavap', name: 'Rotaevaporador', category: 'instrumental', w: 165, h: 175, hasLiquid: true, defaultLiquid: 45,
+    render(p, uid) {
+      const inner = 'M26,96 A24,24 0 1,0 60,118 Z';
+      return `
+        ${glassDefs(uid, inner)}
+        ${liquidRect(uid, p.liquid, p.liquidColor, 16, 94, 52, 48)}
+        <rect x="14" y="148" width="136" height="14" rx="3" fill="#334155" stroke="#0f172a" stroke-width="2.2"/>
+        <rect x="78" y="24" width="10" height="124" fill="#94a3b8" stroke="#1e293b" stroke-width="2"/>
+        <line x1="60" y1="88" x2="108" y2="42" stroke="#1e293b" stroke-width="6" stroke-linecap="round"/>
+        <line x1="60" y1="88" x2="108" y2="42" stroke="#bae6fd" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="42" cy="112" r="24" fill="rgba(224,242,254,0.22)" stroke="#1e293b" stroke-width="2.3"/>
+        <circle cx="122" cy="112" r="20" fill="rgba(224,242,254,0.22)" stroke="#1e293b" stroke-width="2.3"/>
+        <line x1="112" y1="44" x2="122" y2="92" stroke="#1e293b" stroke-width="3"/>`;
+    }
+  },
   {
     id: 'spectro', name: 'Espectrofotómetro UV-Vis', category: 'instrumental', w: 170, h: 115, hasLiquid: false,
     render(p) {
