@@ -383,6 +383,14 @@ body {
   pointer-events: none;
 }
 
+.marquee-box {
+  fill: rgba(2, 132, 199, 0.14);
+  stroke: #0284c7;
+  stroke-width: 1.8;
+  stroke-dasharray: 4 3;
+  pointer-events: none;
+}
+
 /* INSPECTOR */
 .inspector-body {
   flex: 1;

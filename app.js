@@ -23,6 +23,8 @@
   let activeCategory = 'all';
   let searchQuery = '';
   let dragInfo = null;
+  let marqueeInfo = null;
+  let longPressTimer = null;
   let pipeMode = false;
   let pipeStart = null;
   let multiMode = false;
@@ -330,6 +332,17 @@
           }
         });
         dragInfo = { startX: pt.x, startY: pt.y, origins, moved: false };
+        if (e.pointerType === 'touch') {
+          clearTimeout(longPressTimer);
+          longPressTimer = setTimeout(() => {
+            if (dragInfo && !dragInfo.moved && !state.selectedIds.includes(item.uid)) {
+              state.selectedIds.push(item.uid);
+              state.selectedId = item.uid;
+              renderSelection();
+              renderInspector();
+            }
+          }, 380);
+        }
         renderSelection();
         renderInspector();
       });
@@ -378,7 +391,35 @@
       if (item.locked) rect.setAttribute('stroke', '#f59e0b');
       selectionLayer.appendChild(rect);
     });
+    if (marqueeInfo) {
+      const mx = Math.min(marqueeInfo.startX, marqueeInfo.curX);
+      const my = Math.min(marqueeInfo.startY, marqueeInfo.curY);
+      const mw = Math.abs(marqueeInfo.curX - marqueeInfo.startX);
+      const mh = Math.abs(marqueeInfo.curY - marqueeInfo.startY);
+      const mRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      mRect.setAttribute('class', 'marquee-box');
+      mRect.setAttribute('x', mx);
+      mRect.setAttribute('y', my);
+      mRect.setAttribute('width', mw);
+      mRect.setAttribute('height', mh);
+      selectionLayer.appendChild(mRect);
+    }
     updateMobileQuickbar();
+  }
+
+  function getItemBounds(item) {
+    if (item.type === 'connector') {
+      return {
+        x1: Math.min(item.x1, item.x2),
+        y1: Math.min(item.y1, item.y2),
+        x2: Math.max(item.x1, item.x2),
+        y2: Math.max(item.y1, item.y2) + 20
+      };
+    }
+    const def = equipById(item.type);
+    const w = (def ? def.w : 80) * (item.scale || 1);
+    const h = (def ? def.h : 80) * (item.scale || 1);
+    return { x1: item.x, y1: item.y, x2: item.x + w, y2: item.y + h };
   }
 
   function updateMobileQuickbar() {
@@ -650,6 +691,13 @@
   }
 
   svg.addEventListener('pointermove', (e) => {
+    if (marqueeInfo) {
+      const pt = getSvgPoint(e.clientX, e.clientY);
+      marqueeInfo.curX = pt.x;
+      marqueeInfo.curY = pt.y;
+      renderSelection();
+      return;
+    }
     if (!dragInfo) return;
     const pt = getSvgPoint(e.clientX, e.clientY);
     let dx = pt.x - dragInfo.startX;
@@ -659,6 +707,7 @@
       dy = Math.round(dy / 10) * 10;
     }
     if (!dragInfo.moved && (Math.abs(dx) > 1 || Math.abs(dy) > 1)) {
+      clearTimeout(longPressTimer);
       snapshot();
       dragInfo.moved = true;
     }
@@ -676,6 +725,32 @@
   });
 
   window.addEventListener('pointerup', () => {
+    clearTimeout(longPressTimer);
+    if (marqueeInfo) {
+      const bx1 = Math.min(marqueeInfo.startX, marqueeInfo.curX);
+      const by1 = Math.min(marqueeInfo.startY, marqueeInfo.curY);
+      const bx2 = Math.max(marqueeInfo.startX, marqueeInfo.curX);
+      const by2 = Math.max(marqueeInfo.startY, marqueeInfo.curY);
+      if ((bx2 - bx1) > 6 || (by2 - by1) > 6) {
+        const hits = state.items.filter(it => {
+          const b = getItemBounds(it);
+          return b.x1 <= bx2 && b.x2 >= bx1 && b.y1 <= by2 && b.y2 >= by1;
+        }).map(it => it.uid);
+        if (marqueeInfo.additive) {
+          hits.forEach(id => { if (!state.selectedIds.includes(id)) state.selectedIds.push(id); });
+        } else {
+          state.selectedIds = hits;
+        }
+        state.selectedId = state.selectedIds[0] || null;
+      } else if (!marqueeInfo.additive) {
+        state.selectedId = null;
+        state.selectedIds = [];
+      }
+      marqueeInfo = null;
+      renderSelection();
+      renderInspector();
+      return;
+    }
     if (dragInfo) {
       dragInfo = null;
       saveLocal();
@@ -699,10 +774,15 @@
       return;
     }
     if (e.target === svg || e.target.closest('#grid-layer') || e.target.closest('#title-layer')) {
-      state.selectedId = null;
-      state.selectedIds = [];
+      const pt = getSvgPoint(e.clientX, e.clientY);
+      marqueeInfo = {
+        startX: pt.x,
+        startY: pt.y,
+        curX: pt.x,
+        curY: pt.y,
+        additive: e.shiftKey || multiMode
+      };
       renderSelection();
-      renderInspector();
     }
   });
 
