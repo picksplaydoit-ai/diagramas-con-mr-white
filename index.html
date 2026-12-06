@@ -29,7 +29,13 @@
     </div>
   </header>
 
-  <main class="workspace">
+  <nav class="mobile-tabs" id="mobile-tabs">
+    <button type="button" class="mobile-tab-btn" data-view="library">🧪 Materiales</button>
+    <button type="button" class="mobile-tab-btn is-active" data-view="canvas">🎨 Lienzo</button>
+    <button type="button" class="mobile-tab-btn" data-view="inspector">⚙ Ajustes</button>
+  </nav>
+
+  <main class="workspace" id="workspace" data-mobile-view="canvas">
     <!-- PANEL IZQUIERDO: MATERIAL -->
     <aside class="panel">
       <div class="panel-header">
@@ -42,7 +48,7 @@
 
     <!-- CENTRO: LIENZO SVG -->
     <section class="canvas-stage">
-      <div class="canvas-paper">
+      <div class="canvas-paper" id="canvas-paper">
         <svg id="lab-svg" viewBox="0 0 820 540" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <pattern id="small-grid" width="20" height="20" patternUnits="userSpaceOnUse">
@@ -59,6 +65,16 @@
           <g id="items-layer"></g>
           <g id="selection-layer"></g>
         </svg>
+        <div class="zoom-bar">
+          <button type="button" id="btn-zoom-out" title="Alejar">−</button>
+          <span id="zoom-label">100%</span>
+          <button type="button" id="btn-zoom-in" title="Acercar">+</button>
+        </div>
+      </div>
+      <div class="mobile-quickbar" id="mobile-quickbar">
+        <button type="button" id="mq-props">⚙ Ajustes</button>
+        <button type="button" id="mq-dup">⧉ Duplicar</button>
+        <button type="button" id="mq-del" style="background:#991b1b;border-color:#ef4444;">🗑 Borrar</button>
       </div>
     </section>
 

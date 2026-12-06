@@ -1,10 +1,12 @@
-// Librería vectorial de material de laboratorio — Diagramas con Mr. White
+// Librería vectorial ampliada — Diagramas con Mr. White
 window.LAB_CATEGORIES = [
   { id: 'all', label: 'Todo' },
-  { id: 'cristaleria', label: 'Cristalería' },
-  { id: 'calentamiento', label: 'Calor y Soporte' },
-  { id: 'accesorios', label: 'Accesorios' },
-  { id: 'anotaciones', label: 'Texto y Flechas' }
+  { id: 'cristaleria', label: 'Cristalería y Lab' },
+  { id: 'instrumental', label: 'Instrumental' },
+  { id: 'biologia', label: 'Biología' },
+  { id: 'fisica', label: 'Física' },
+  { id: 'moleculas', label: 'Moléculas' },
+  { id: 'anotaciones', label: 'Flechas y Texto' }
 ];
 
 window.LIQUID_SWATCHES = [
@@ -18,6 +20,11 @@ window.LIQUID_SWATCHES = [
   { name: 'Ácido / Rojo', color: '#ef4444' }
 ];
 
+window.ACCENT_SWATCHES = [
+  '#0f172a', '#0284c7', '#dc2626', '#16a34a',
+  '#9333ea', '#ea580c', '#ca8a04', '#db2777'
+];
+
 function glassDefs(uid, pathD) {
   return `<defs><clipPath id="clip-${uid}"><path d="${pathD}"/></clipPath></defs>`;
 }
@@ -29,20 +36,15 @@ function liquidRect(uid, level, color, x, y, w, h) {
   const ly = y + h - lh;
   return `
     <g clip-path="url(#clip-${uid})">
-      <rect x="${x}" y="${ly}" width="${w}" height="${lh + 2}" fill="${color}" fill-opacity="0.72"/>
-      <ellipse cx="${x + w / 2}" cy="${ly}" rx="${w / 2}" ry="3.2" fill="${color}" fill-opacity="0.92"/>
+      <rect x="${x}" y="${ly}" width="${w}" height="${lh + 2}" fill="${color}" fill-opacity="0.74"/>
+      <ellipse cx="${x + w / 2}" cy="${ly}" rx="${w / 2}" ry="3.2" fill="${color}" fill-opacity="0.94"/>
     </g>`;
 }
 
 window.LAB_EQUIPMENT = [
+  // ================= CRISTALERÍA Y LAB =================
   {
-    id: 'beaker',
-    name: 'Vaso de precipitados',
-    category: 'cristaleria',
-    w: 110,
-    h: 130,
-    hasLiquid: true,
-    defaultLiquid: 55,
+    id: 'beaker', name: 'Vaso de precipitados', category: 'cristaleria', w: 110, h: 130, hasLiquid: true, defaultLiquid: 55,
     render(p, uid) {
       const inner = 'M22,22 L22,112 Q22,118 28,118 L82,118 Q88,118 88,112 L88,22 Z';
       return `
@@ -57,18 +59,11 @@ window.LAB_EQUIPMENT = [
         </g>
         <text x="58" y="45" font-size="8" font-family="sans-serif" fill="#475569" font-weight="700" text-anchor="end">250</text>
         <text x="58" y="73" font-size="8" font-family="sans-serif" fill="#475569" font-weight="700" text-anchor="end">150</text>
-        <text x="58" y="101" font-size="8" font-family="sans-serif" fill="#475569" font-weight="700" text-anchor="end">50</text>
-      `;
+        <text x="58" y="101" font-size="8" font-family="sans-serif" fill="#475569" font-weight="700" text-anchor="end">50</text>`;
     }
   },
   {
-    id: 'erlenmeyer',
-    name: 'Matraz Erlenmeyer',
-    category: 'cristaleria',
-    w: 110,
-    h: 140,
-    hasLiquid: true,
-    defaultLiquid: 45,
+    id: 'erlenmeyer', name: 'Matraz Erlenmeyer', category: 'cristaleria', w: 110, h: 140, hasLiquid: true, defaultLiquid: 45,
     render(p, uid) {
       const inner = 'M44,18 L44,50 L18,118 Q15,126 24,126 L86,126 Q95,126 92,118 L66,50 L66,18 Z';
       return `
@@ -76,60 +71,45 @@ window.LAB_EQUIPMENT = [
         ${liquidRect(uid, p.liquid, p.liquidColor, 14, 48, 82, 78)}
         <path d="M40,14 L44,18 L44,50 L17,118 Q14,128 24,128 L86,128 Q96,128 93,118 L66,50 L66,18 L70,14" fill="rgba(224,242,254,0.18)" stroke="#1e293b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
         <ellipse cx="55" cy="14" rx="15" ry="3.5" fill="none" stroke="#1e293b" stroke-width="2.2"/>
-        <path d="M45,58 L27,112" stroke="rgba(255,255,255,0.8)" stroke-width="3" stroke-linecap="round"/>
-        <g stroke="#475569" stroke-width="1.4">
-          <line x1="68" y1="86" x2="78" y2="86"/><line x1="72" y1="100" x2="83" y2="100"/><line x1="76" y1="114" x2="87" y2="114"/>
-        </g>
-      `;
+        <path d="M45,58 L27,112" stroke="rgba(255,255,255,0.8)" stroke-width="3" stroke-linecap="round"/>`;
     }
   },
   {
-    id: 'volumetric',
-    name: 'Matraz aforado',
-    category: 'cristaleria',
-    w: 100,
-    h: 155,
-    hasLiquid: true,
-    defaultLiquid: 60,
+    id: 'kitasato', name: 'Matraz Kitasato', category: 'cristaleria', w: 120, h: 140, hasLiquid: true, defaultLiquid: 40,
+    render(p, uid) {
+      const inner = 'M44,18 L44,50 L18,118 Q15,126 24,126 L86,126 Q95,126 92,118 L66,50 L66,18 Z';
+      return `
+        ${glassDefs(uid, inner)}
+        ${liquidRect(uid, p.liquid, p.liquidColor, 14, 48, 82, 78)}
+        <path d="M66,34 L98,34 L98,42 L66,42" fill="rgba(224,242,254,0.28)" stroke="#1e293b" stroke-width="2.3" stroke-linejoin="round"/>
+        <path d="M40,14 L44,18 L44,50 L17,118 Q14,128 24,128 L86,128 Q96,128 93,118 L66,50 L66,18 L70,14" fill="rgba(224,242,254,0.18)" stroke="#1e293b" stroke-width="2.6" stroke-linejoin="round"/>
+        <ellipse cx="55" cy="14" rx="15" ry="3.5" fill="none" stroke="#1e293b" stroke-width="2.2"/>`;
+    }
+  },
+  {
+    id: 'volumetric', name: 'Matraz aforado', category: 'cristaleria', w: 100, h: 155, hasLiquid: true, defaultLiquid: 60,
     render(p, uid) {
       const inner = 'M45,18 L45,74 C22,82 18,118 28,136 L72,136 C82,118 78,82 55,74 L55,18 Z';
       return `
         ${glassDefs(uid, inner)}
         ${liquidRect(uid, p.liquid, p.liquidColor, 16, 48, 68, 88)}
         <path d="M42,14 L45,18 L45,74 C20,82 16,120 27,138 Q30,142 36,142 L64,142 Q70,142 73,138 C84,120 80,82 55,74 L55,18 L58,14" fill="rgba(224,242,254,0.18)" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"/>
-        <ellipse cx="50" cy="14" rx="8" ry="2.5" fill="none" stroke="#1e293b" stroke-width="2"/>
-        <line x1="43" y1="48" x2="57" y2="48" stroke="#dc2626" stroke-width="1.8"/>
-        <path d="M32,100 Q26,118 33,132" fill="none" stroke="rgba(255,255,255,0.8)" stroke-width="3" stroke-linecap="round"/>
-      `;
+        <line x1="43" y1="48" x2="57" y2="48" stroke="#dc2626" stroke-width="1.8"/>`;
     }
   },
   {
-    id: 'roundflask',
-    name: 'Matraz de balón',
-    category: 'cristaleria',
-    w: 105,
-    h: 135,
-    hasLiquid: true,
-    defaultLiquid: 50,
+    id: 'roundflask', name: 'Matraz de balón', category: 'cristaleria', w: 105, h: 135, hasLiquid: true, defaultLiquid: 50,
     render(p, uid) {
       const inner = 'M43,16 L43,48 A36,36 0 1,0 62,48 L62,16 Z';
       return `
         ${glassDefs(uid, inner)}
         ${liquidRect(uid, p.liquid, p.liquidColor, 14, 48, 77, 72)}
         <path d="M39,14 L43,18 L43,48 A37,37 0 1,0 62,48 L62,18 L66,14" fill="rgba(224,242,254,0.18)" stroke="#1e293b" stroke-width="2.6" stroke-linejoin="round"/>
-        <ellipse cx="52.5" cy="14" rx="13.5" ry="3" fill="none" stroke="#1e293b" stroke-width="2.2"/>
-        <path d="M28,72 A26,26 0 0,0 32,102" fill="none" stroke="rgba(255,255,255,0.8)" stroke-width="3" stroke-linecap="round"/>
-      `;
+        <ellipse cx="52.5" cy="14" rx="13.5" ry="3" fill="none" stroke="#1e293b" stroke-width="2.2"/>`;
     }
   },
   {
-    id: 'cylinder',
-    name: 'Probeta graduada',
-    category: 'cristaleria',
-    w: 65,
-    h: 175,
-    hasLiquid: true,
-    defaultLiquid: 65,
+    id: 'cylinder', name: 'Probeta graduada', category: 'cristaleria', w: 65, h: 175, hasLiquid: true, defaultLiquid: 65,
     render(p, uid) {
       const inner = 'M22,16 L22,152 L43,152 L43,16 Z';
       return `
@@ -138,40 +118,40 @@ window.LAB_EQUIPMENT = [
         <path d="M18,12 L22,16 L22,154 L43,154 L43,16 L47,12" fill="rgba(224,242,254,0.18)" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
         <path d="M12,154 L53,154 L56,164 L9,164 Z" fill="#94a3b8" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round"/>
         <g stroke="#334155" stroke-width="1.3">
-          <line x1="30" y1="30" x2="42" y2="30"/><line x1="34" y1="45" x2="42" y2="45"/>
-          <line x1="30" y1="60" x2="42" y2="60"/><line x1="34" y1="75" x2="42" y2="75"/>
-          <line x1="30" y1="90" x2="42" y2="90"/><line x1="34" y1="105" x2="42" y2="105"/>
-          <line x1="30" y1="120" x2="42" y2="120"/><line x1="34" y1="135" x2="42" y2="135"/>
-        </g>
-      `;
+          <line x1="30" y1="30" x2="42" y2="30"/><line x1="30" y1="60" x2="42" y2="60"/>
+          <line x1="30" y1="90" x2="42" y2="90"/><line x1="30" y1="120" x2="42" y2="120"/>
+        </g>`;
     }
   },
   {
-    id: 'testtube',
-    name: 'Tubo de ensayo',
-    category: 'cristaleria',
-    w: 44,
-    h: 145,
-    hasLiquid: true,
-    defaultLiquid: 50,
+    id: 'testtube', name: 'Tubo de ensayo', category: 'cristaleria', w: 44, h: 145, hasLiquid: true, defaultLiquid: 50,
     render(p, uid) {
       const inner = 'M13,16 L13,116 A9,9 0 0,0 31,116 L31,16 Z';
       return `
         ${glassDefs(uid, inner)}
         ${liquidRect(uid, p.liquid, p.liquidColor, 11, 20, 22, 105)}
-        <path d="M9,12 L13,16 L13,116 A9,9 0 0,0 31,116 L31,16 L35,12" fill="rgba(224,242,254,0.18)" stroke="#1e293b" stroke-width="2.3" stroke-linecap="round"/>
-        <path d="M17,26 L17,112" stroke="rgba(255,255,255,0.85)" stroke-width="2.4" stroke-linecap="round"/>
-      `;
+        <path d="M9,12 L13,16 L13,116 A9,9 0 0,0 31,116 L31,16 L35,12" fill="rgba(224,242,254,0.18)" stroke="#1e293b" stroke-width="2.3" stroke-linecap="round"/>`;
     }
   },
   {
-    id: 'burette',
-    name: 'Bureta con llave',
-    category: 'cristaleria',
-    w: 50,
-    h: 215,
-    hasLiquid: true,
-    defaultLiquid: 70,
+    id: 'rack', name: 'Gradilla con tubos', category: 'cristaleria', w: 145, h: 120, hasLiquid: false,
+    render(p) {
+      const c = p.accentColor || '#0284c7';
+      return `
+        <rect x="12" y="96" width="121" height="10" rx="2" fill="#94a3b8" stroke="#1e293b" stroke-width="2"/>
+        <rect x="16" y="42" width="113" height="8" rx="2" fill="#cbd5e1" stroke="#1e293b" stroke-width="2"/>
+        <line x1="22" y1="46" x2="22" y2="96" stroke="#1e293b" stroke-width="4"/>
+        <line x1="123" y1="46" x2="123" y2="96" stroke="#1e293b" stroke-width="4"/>
+        <rect x="36" y="18" width="14" height="76" rx="7" fill="rgba(224,242,254,0.35)" stroke="#1e293b" stroke-width="2"/>
+        <rect x="38" y="52" width="10" height="40" rx="5" fill="${c}" fill-opacity="0.75"/>
+        <rect x="65" y="18" width="14" height="76" rx="7" fill="rgba(224,242,254,0.35)" stroke="#1e293b" stroke-width="2"/>
+        <rect x="67" y="44" width="10" height="48" rx="5" fill="#ec4899" fill-opacity="0.75"/>
+        <rect x="94" y="18" width="14" height="76" rx="7" fill="rgba(224,242,254,0.35)" stroke="#1e293b" stroke-width="2"/>
+        <rect x="96" y="60" width="10" height="32" rx="5" fill="#eab308" fill-opacity="0.75"/>`;
+    }
+  },
+  {
+    id: 'burette', name: 'Bureta con llave', category: 'cristaleria', w: 50, h: 215, hasLiquid: true, defaultLiquid: 70,
     render(p, uid) {
       const inner = 'M19,12 L19,158 L31,158 L31,12 Z';
       return `
@@ -179,54 +159,28 @@ window.LAB_EQUIPMENT = [
         ${liquidRect(uid, p.liquid, p.liquidColor, 18, 16, 14, 142)}
         <path d="M16,10 L19,13 L19,158 L23,172 L23,202 L27,202 L27,172 L31,158 L31,13 L34,10" fill="rgba(224,242,254,0.18)" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round"/>
         <rect x="11" y="162" width="28" height="8" rx="3" fill="#0284c7" stroke="#1e293b" stroke-width="1.8"/>
-        <circle cx="25" cy="166" r="4" fill="#e0f2fe" stroke="#1e293b" stroke-width="1.5"/>
-        <g stroke="#475569" stroke-width="1.2">
-          <line x1="24" y1="28" x2="31" y2="28"/><line x1="24" y1="48" x2="31" y2="48"/>
-          <line x1="24" y1="68" x2="31" y2="68"/><line x1="24" y1="88" x2="31" y2="88"/>
-          <line x1="24" y1="108" x2="31" y2="108"/><line x1="24" y1="128" x2="31" y2="128"/>
-          <line x1="24" y1="148" x2="31" y2="148"/>
-        </g>
-      `;
+        <circle cx="25" cy="166" r="4" fill="#e0f2fe" stroke="#1e293b" stroke-width="1.5"/>`;
     }
   },
   {
-    id: 'pipette',
-    name: 'Pipeta aforada',
-    category: 'cristaleria',
-    w: 36,
-    h: 195,
-    hasLiquid: false,
+    id: 'pipette', name: 'Pipeta aforada', category: 'cristaleria', w: 36, h: 195, hasLiquid: false,
     render() {
       return `
         <path d="M15,10 L15,64 C8,72 8,108 15,116 L15,172 L17,188 L19,188 L21,172 L21,116 C28,108 28,72 21,64 L21,10 Z" fill="rgba(224,242,254,0.25)" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
-        <line x1="14" y1="36" x2="22" y2="36" stroke="#dc2626" stroke-width="1.8"/>
-        <path d="M15,74 C12,84 12,96 15,106" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="2" stroke-linecap="round"/>
-      `;
+        <line x1="14" y1="36" x2="22" y2="36" stroke="#dc2626" stroke-width="1.8"/>`;
     }
   },
   {
-    id: 'funnel',
-    name: 'Embudo de filtración',
-    category: 'cristaleria',
-    w: 96,
-    h: 120,
-    hasLiquid: false,
+    id: 'funnel', name: 'Embudo de filtración', category: 'cristaleria', w: 96, h: 120, hasLiquid: false,
     render() {
       return `
         <polygon points="14,18 82,18 53,66 43,66" fill="rgba(224,242,254,0.22)" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
         <polygon points="22,20 74,20 51,58 45,58" fill="#f8fafc" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3 2"/>
-        <path d="M43,66 L43,108 L53,100 L53,66" fill="rgba(224,242,254,0.22)" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
-      `;
+        <path d="M43,66 L43,108 L53,100 L53,66" fill="rgba(224,242,254,0.22)" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>`;
     }
   },
   {
-    id: 'sepfunnel',
-    name: 'Embudo de separación',
-    category: 'cristaleria',
-    w: 84,
-    h: 175,
-    hasLiquid: true,
-    defaultLiquid: 55,
+    id: 'sepfunnel', name: 'Embudo de separación', category: 'cristaleria', w: 84, h: 175, hasLiquid: true, defaultLiquid: 55,
     render(p, uid) {
       const inner = 'M36,22 L36,36 C16,52 14,90 36,120 L48,120 C70,90 68,52 48,36 L48,22 Z';
       return `
@@ -234,71 +188,168 @@ window.LAB_EQUIPMENT = [
         ${liquidRect(uid, p.liquid, p.liquidColor, 14, 34, 56, 86)}
         <path d="M34,18 L36,22 L36,36 C15,52 14,90 36,120 L38,136 L38,164 L46,164 L46,136 L48,120 C70,90 69,52 48,36 L48,22 L50,18 Z" fill="rgba(224,242,254,0.18)" stroke="#1e293b" stroke-width="2.3" stroke-linejoin="round"/>
         <rect x="36" y="8" width="12" height="10" rx="2" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.8"/>
-        <rect x="27" y="130" width="30" height="7" rx="3" fill="#0284c7" stroke="#1e293b" stroke-width="1.8"/>
-      `;
+        <rect x="27" y="130" width="30" height="7" rx="3" fill="#0284c7" stroke="#1e293b" stroke-width="1.8"/>`;
     }
   },
   {
-    id: 'watchglass',
-    name: 'Vidrio de reloj',
-    category: 'cristaleria',
-    w: 110,
-    h: 36,
-    hasLiquid: false,
+    id: 'reagentbottle', name: 'Frasco reactivo ámbar', category: 'cristaleria', w: 84, h: 135, hasLiquid: false,
+    render(p) {
+      const c = p.accentColor || '#b45309';
+      return `
+        <rect x="32" y="8" width="20" height="14" rx="2" fill="#1e293b"/>
+        <path d="M30,22 L30,36 L16,50 L16,122 Q16,128 24,128 L60,128 Q68,128 68,122 L68,50 L54,36 L54,22 Z" fill="${c}" fill-opacity="0.82" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
+        <rect x="22" y="68" width="40" height="32" rx="3" fill="#ffffff" stroke="#1e293b" stroke-width="1.4"/>
+        <text x="42" y="88" font-size="9" font-family="sans-serif" font-weight="800" fill="#0f172a" text-anchor="middle">REACTIVO</text>`;
+    }
+  },
+  {
+    id: 'crucible', name: 'Crisol de porcelana', category: 'cristaleria', w: 80, h: 72, hasLiquid: false,
     render() {
       return `
-        <path d="M10,12 Q55,34 100,12" fill="rgba(224,242,254,0.35)" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
-        <path d="M22,15 Q55,29 88,15" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="2" stroke-linecap="round"/>
-      `;
+        <path d="M16,22 L64,22 L54,60 Q40,65 26,60 Z" fill="#f8fafc" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
+        <ellipse cx="40" cy="22" rx="24" ry="5" fill="#e2e8f0" stroke="#1e293b" stroke-width="2"/>
+        <path d="M24,14 L56,14" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>`;
     }
   },
   {
-    id: 'petri',
-    name: 'Caja de Petri',
-    category: 'cristaleria',
-    w: 110,
-    h: 44,
-    hasLiquid: true,
-    defaultLiquid: 40,
-    render(p, uid) {
-      const inner = 'M14,18 L14,32 A41,8 0 0,0 96,32 L96,18 Z';
+    id: 'desiccator', name: 'Desecador', category: 'cristaleria', w: 120, h: 145, hasLiquid: false,
+    render() {
       return `
-        ${glassDefs(uid, inner)}
-        ${liquidRect(uid, p.liquid, p.liquidColor, 14, 18, 82, 22)}
-        <ellipse cx="55" cy="18" rx="43" ry="8" fill="rgba(224,242,254,0.28)" stroke="#1e293b" stroke-width="2.2"/>
-        <path d="M12,18 L12,32 A43,8 0 0,0 98,32 L98,18" fill="none" stroke="#1e293b" stroke-width="2.2"/>
-      `;
+        <circle cx="60" cy="18" r="7" fill="#cbd5e1" stroke="#1e293b" stroke-width="2.2"/>
+        <path d="M20,62 C20,30 100,30 100,62 Z" fill="rgba(224,242,254,0.28)" stroke="#1e293b" stroke-width="2.4"/>
+        <rect x="14" y="62" width="92" height="8" rx="3" fill="#cbd5e1" stroke="#1e293b" stroke-width="2.2"/>
+        <path d="M20,70 L20,104 L34,132 L86,132 L100,104 L100,70 Z" fill="rgba(224,242,254,0.2)" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
+        <line x1="26" y1="100" x2="94" y2="100" stroke="#475569" stroke-width="2" stroke-dasharray="4 3"/>`;
     }
   },
   {
-    id: 'bunsen',
-    name: 'Mechero Bunsen',
-    category: 'calentamiento',
-    w: 90,
-    h: 165,
-    hasFlame: true,
-    defaultFlame: true,
+    id: 'watchglass', name: 'Vidrio de reloj', category: 'cristaleria', w: 110, h: 36, hasLiquid: false,
+    render() {
+      return `<path d="M10,12 Q55,34 100,12" fill="rgba(224,242,254,0.35)" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>`;
+    }
+  },
+  {
+    id: 'condenser', name: 'Condensador', category: 'cristaleria', w: 170, h: 64, hasLiquid: false,
+    render() {
+      return `
+        <rect x="26" y="16" width="118" height="32" rx="6" fill="rgba(186,230,253,0.45)" stroke="#1e293b" stroke-width="2.2"/>
+        <line x1="8" y1="32" x2="162" y2="32" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round"/>
+        <line x1="8" y1="32" x2="162" y2="32" stroke="#e0f2fe" stroke-width="2" stroke-linecap="round"/>
+        <line x1="42" y1="48" x2="42" y2="60" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+        <line x1="128" y1="4" x2="128" y2="16" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>`;
+    }
+  },
+  {
+    id: 'bunsen', name: 'Mechero Bunsen', category: 'cristaleria', w: 90, h: 165, hasFlame: true, defaultFlame: true,
     render(p) {
       const flame = p.flame !== false ? `
         <path d="M45,10 C32,34 32,58 45,66 C58,58 58,34 45,10 Z" fill="#38bdf8" fill-opacity="0.85" stroke="#0284c7" stroke-width="1.4"/>
-        <path d="M45,26 C38,42 38,56 45,64 C52,56 52,42 45,26 Z" fill="#fef08a" fill-opacity="0.95"/>
-      ` : '';
+        <path d="M45,26 C38,42 38,56 45,64 C52,56 52,42 45,26 Z" fill="#fef08a" fill-opacity="0.95"/>` : '';
       return `
         ${flame}
         <rect x="38" y="66" width="14" height="68" rx="2" fill="#94a3b8" stroke="#1e293b" stroke-width="2.2"/>
         <rect x="35" y="114" width="20" height="10" rx="2" fill="#475569" stroke="#1e293b" stroke-width="1.8"/>
         <path d="M52,126 L74,126" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
-        <path d="M20,134 L70,134 L78,150 L12,150 Z" fill="#334155" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round"/>
-      `;
+        <path d="M20,134 L70,134 L78,150 L12,150 Z" fill="#334155" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round"/>`;
     }
   },
   {
-    id: 'hotplate',
-    name: 'Plancha / Agitador',
-    category: 'calentamiento',
-    w: 150,
-    h: 72,
-    hasLiquid: false,
+    id: 'stand', name: 'Soporte universal', category: 'cristaleria', w: 150, h: 250, hasLiquid: false,
+    render() {
+      return `
+        <rect x="16" y="226" width="118" height="14" rx="3" fill="#334155" stroke="#0f172a" stroke-width="2.4"/>
+        <rect x="34" y="16" width="8" height="210" rx="2" fill="#94a3b8" stroke="#1e293b" stroke-width="2"/>
+        <rect x="29" y="82" width="18" height="14" rx="2" fill="#475569" stroke="#1e293b" stroke-width="1.8"/>
+        <line x1="47" y1="89" x2="96" y2="89" stroke="#475569" stroke-width="5" stroke-linecap="round"/>
+        <path d="M96,81 Q110,81 110,89 Q110,97 96,97" fill="none" stroke="#1e293b" stroke-width="3.2" stroke-linecap="round"/>`;
+    }
+  },
+  {
+    id: 'tripod', name: 'Trípode con rejilla', category: 'cristaleria', w: 130, h: 110, hasLiquid: false,
+    render() {
+      return `
+        <rect x="16" y="10" width="98" height="7" rx="2" fill="#cbd5e1" stroke="#1e293b" stroke-width="2"/>
+        <rect x="20" y="17" width="90" height="8" rx="2" fill="#475569" stroke="#1e293b" stroke-width="2"/>
+        <line x1="28" y1="25" x2="14" y2="100" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round"/>
+        <line x1="65" y1="25" x2="65" y2="100" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
+        <line x1="102" y1="25" x2="116" y2="100" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round"/>`;
+    }
+  },
+  {
+    id: 'thermometer', name: 'Termómetro', category: 'cristaleria', w: 32, h: 165, hasLiquid: false,
+    render() {
+      return `
+        <rect x="12" y="10" width="8" height="132" rx="4" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>
+        <line x1="16" y1="54" x2="16" y2="142" stroke="#ef4444" stroke-width="3.5"/>
+        <circle cx="16" cy="146" r="8" fill="#ef4444" stroke="#1e293b" stroke-width="2"/>`;
+    }
+  },
+  {
+    id: 'mortar', name: 'Mortero y pistilo', category: 'cristaleria', w: 110, h: 92, hasLiquid: false,
+    render() {
+      return `
+        <path d="M68,14 L52,52" stroke="#94a3b8" stroke-width="11" stroke-linecap="round"/>
+        <path d="M16,44 Q16,80 42,82 L68,82 Q94,80 94,44 Z" fill="#f8fafc" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"/>
+        <ellipse cx="55" cy="44" rx="39" ry="7" fill="#e2e8f0" stroke="#1e293b" stroke-width="2.2"/>`;
+    }
+  },
+
+  // ================= EQUIPOS INSTRUMENTALES =================
+  {
+    id: 'spectro', name: 'Espectrofotómetro UV-Vis', category: 'instrumental', w: 170, h: 115, hasLiquid: false,
+    render(p) {
+      const c = p.accentColor || '#0284c7';
+      return `
+        <path d="M14,42 L156,42 L162,100 L8,100 Z" fill="#f1f5f9" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"/>
+        <rect x="20" y="18" width="58" height="24" rx="4" fill="#cbd5e1" stroke="#1e293b" stroke-width="2.2"/>
+        <rect x="86" y="48" width="60" height="28" rx="4" fill="#0f172a" stroke="#475569" stroke-width="1.8"/>
+        <text x="116" y="66" font-size="11" font-family="monospace" fill="#38bdf8" font-weight="800" text-anchor="middle">λ 540 nm</text>
+        <rect x="24" y="54" width="44" height="12" rx="2" fill="${c}"/>
+        <circle cx="96" cy="88" r="5" fill="#10b981" stroke="#0f172a" stroke-width="1.4"/>
+        <circle cx="114" cy="88" r="5" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.4"/>
+        <circle cx="132" cy="88" r="5" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.4"/>`;
+    }
+  },
+  {
+    id: 'phmeter', name: 'Potenciómetro (pH-metro)', category: 'instrumental', w: 145, h: 125, hasLiquid: false,
+    render() {
+      return `
+        <path d="M18,34 L98,34 L106,110 L10,110 Z" fill="#e2e8f0" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
+        <rect x="24" y="44" width="68" height="30" rx="4" fill="#0f172a" stroke="#475569" stroke-width="1.6"/>
+        <text x="58" y="64" font-size="12" font-family="monospace" fill="#4ade80" font-weight="900" text-anchor="middle">pH 7.00</text>
+        <path d="M98,46 Q128,46 128,72 L128,116" fill="none" stroke="#1e293b" stroke-width="2.8" stroke-linecap="round"/>
+        <rect x="123" y="84" width="10" height="34" rx="3" fill="#bae6fd" stroke="#1e293b" stroke-width="1.8"/>`;
+    }
+  },
+  {
+    id: 'centrifuge', name: 'Centrífuga', category: 'instrumental', w: 145, h: 115, hasLiquid: false,
+    render(p) {
+      const c = p.accentColor || '#0284c7';
+      return `
+        <path d="M22,22 Q72.5,6 123,22 L134,54 L11,54 Z" fill="#cbd5e1" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
+        <rect x="11" y="54" width="123" height="48" rx="6" fill="#f8fafc" stroke="#1e293b" stroke-width="2.4"/>
+        <rect x="24" y="66" width="52" height="22" rx="3" fill="#0f172a"/>
+        <text x="50" y="81" font-size="10" font-family="monospace" fill="#38bdf8" font-weight="800" text-anchor="middle">4000 RPM</text>
+        <circle cx="98" cy="77" r="9" fill="${c}" stroke="#1e293b" stroke-width="1.8"/>
+        <circle cx="118" cy="77" r="6" fill="#ef4444" stroke="#1e293b" stroke-width="1.6"/>`;
+    }
+  },
+  {
+    id: 'hplc', name: 'Cromatógrafo (HPLC)', category: 'instrumental', w: 145, h: 155, hasLiquid: false,
+    render() {
+      return `
+        <rect x="22" y="10" width="101" height="28" rx="4" fill="#e2e8f0" stroke="#1e293b" stroke-width="2.2"/>
+        <rect x="34" y="16" width="16" height="16" rx="2" fill="#bae6fd" stroke="#1e293b" stroke-width="1.4"/>
+        <rect x="58" y="16" width="16" height="16" rx="2" fill="#fde68a" stroke="#1e293b" stroke-width="1.4"/>
+        <rect x="18" y="42" width="109" height="32" rx="4" fill="#f8fafc" stroke="#1e293b" stroke-width="2.2"/>
+        <rect x="18" y="78" width="109" height="32" rx="4" fill="#f1f5f9" stroke="#1e293b" stroke-width="2.2"/>
+        <rect x="18" y="114" width="109" height="30" rx="4" fill="#334155" stroke="#1e293b" stroke-width="2.2"/>
+        <rect x="28" y="50" width="42" height="16" rx="2" fill="#0f172a"/>
+        <polyline points="32,62 40,62 44,53 48,62 56,62 60,55 64,62" fill="none" stroke="#4ade80" stroke-width="1.6"/>`;
+    }
+  },
+  {
+    id: 'hotplate', name: 'Plancha / Agitador', category: 'instrumental', w: 150, h: 72, hasLiquid: false,
     render() {
       return `
         <rect x="18" y="8" width="114" height="10" rx="3" fill="#e2e8f0" stroke="#1e293b" stroke-width="2.2"/>
@@ -306,207 +357,334 @@ window.LAB_EQUIPMENT = [
         <rect x="20" y="28" width="44" height="18" rx="3" fill="#0f172a" stroke="#64748b" stroke-width="1.4"/>
         <text x="42" y="40" font-size="9" font-family="monospace" fill="#38bdf8" font-weight="700" text-anchor="middle">120°C</text>
         <circle cx="96" cy="38" r="8" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.8"/>
-        <circle cx="120" cy="38" r="8" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.8"/>
-        <line x1="96" y1="38" x2="100" y2="33" stroke="#ef4444" stroke-width="2"/>
-        <line x1="120" y1="38" x2="124" y2="33" stroke="#3b82f6" stroke-width="2"/>
-      `;
+        <circle cx="120" cy="38" r="8" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.8"/>`;
     }
   },
   {
-    id: 'stand',
-    name: 'Soporte universal',
-    category: 'calentamiento',
-    w: 150,
-    h: 250,
-    hasLiquid: false,
-    render() {
-      return `
-        <rect x="16" y="226" width="118" height="14" rx="3" fill="#334155" stroke="#0f172a" stroke-width="2.4"/>
-        <rect x="34" y="16" width="8" height="210" rx="2" fill="#94a3b8" stroke="#1e293b" stroke-width="2"/>
-        <rect x="29" y="82" width="18" height="14" rx="2" fill="#475569" stroke="#1e293b" stroke-width="1.8"/>
-        <line x1="47" y1="89" x2="96" y2="89" stroke="#475569" stroke-width="5" stroke-linecap="round"/>
-        <path d="M96,81 Q110,81 110,89 Q110,97 96,97" fill="none" stroke="#1e293b" stroke-width="3.2" stroke-linecap="round"/>
-      `;
-    }
-  },
-  {
-    id: 'tripod',
-    name: 'Trípode con rejilla',
-    category: 'calentamiento',
-    w: 130,
-    h: 110,
-    hasLiquid: false,
-    render() {
-      return `
-        <rect x="16" y="10" width="98" height="7" rx="2" fill="#cbd5e1" stroke="#1e293b" stroke-width="2"/>
-        <line x1="30" y1="12" x2="100" y2="12" stroke="#64748b" stroke-width="1.5" stroke-dasharray="3 3"/>
-        <rect x="20" y="17" width="90" height="8" rx="2" fill="#475569" stroke="#1e293b" stroke-width="2"/>
-        <line x1="28" y1="25" x2="14" y2="100" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round"/>
-        <line x1="65" y1="25" x2="65" y2="100" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
-        <line x1="102" y1="25" x2="116" y2="100" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round"/>
-      `;
-    }
-  },
-  {
-    id: 'balance',
-    name: 'Balanza analítica',
-    category: 'calentamiento',
-    w: 145,
-    h: 105,
-    hasLiquid: false,
+    id: 'balance', name: 'Balanza analítica', category: 'instrumental', w: 145, h: 105, hasLiquid: false,
     render() {
       return `
         <ellipse cx="72.5" cy="24" rx="44" ry="8" fill="#cbd5e1" stroke="#1e293b" stroke-width="2.2"/>
         <rect x="66" y="30" width="13" height="14" fill="#64748b" stroke="#1e293b" stroke-width="1.8"/>
         <path d="M18,44 L127,44 L136,92 L9,92 Z" fill="#f1f5f9" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
         <rect x="34" y="54" width="77" height="22" rx="4" fill="#0f172a" stroke="#475569" stroke-width="1.6"/>
-        <text x="72.5" y="69" font-size="11" font-family="monospace" fill="#4ade80" font-weight="800" text-anchor="middle">0.0000 g</text>
-      `;
+        <text x="72.5" y="69" font-size="11" font-family="monospace" fill="#4ade80" font-weight="800" text-anchor="middle">0.0000 g</text>`;
     }
   },
   {
-    id: 'condenser',
-    name: 'Condensador / Refrigerante',
-    category: 'accesorios',
-    w: 170,
-    h: 64,
-    hasLiquid: false,
+    id: 'waterbath', name: 'Baño María', category: 'instrumental', w: 155, h: 95, hasLiquid: true, defaultLiquid: 60,
+    render(p, uid) {
+      const inner = 'M22,18 L133,18 L133,56 L22,56 Z';
+      return `
+        ${glassDefs(uid, inner)}
+        ${liquidRect(uid, p.liquid, p.liquidColor, 20, 18, 115, 38)}
+        <rect x="14" y="16" width="127" height="68" rx="6" fill="none" stroke="#1e293b" stroke-width="2.5"/>
+        <rect x="14" y="52" width="127" height="32" rx="4" fill="#475569" stroke="#1e293b" stroke-width="2.2"/>
+        <rect x="26" y="60" width="44" height="16" rx="3" fill="#0f172a"/>
+        <text x="48" y="71" font-size="9" font-family="monospace" fill="#fbbf24" font-weight="800" text-anchor="middle">37.0°C</text>`;
+    }
+  },
+
+  // ================= BIOLOGÍA =================
+  {
+    id: 'microscope', name: 'Microscopio óptico', category: 'biologia', w: 130, h: 185, hasLiquid: false,
+    render(p) {
+      const c = p.accentColor || '#0f172a';
+      return `
+        <rect x="24" y="162" width="82" height="14" rx="4" fill="#334155" stroke="#0f172a" stroke-width="2.4"/>
+        <path d="M84,162 C108,136 108,72 82,46" fill="none" stroke="#475569" stroke-width="12" stroke-linecap="round"/>
+        <rect x="50" y="16" width="14" height="34" rx="2" transform="rotate(-18 57 33)" fill="#1e293b"/>
+        <rect x="52" y="42" width="24" height="52" rx="4" transform="rotate(-18 64 68)" fill="#f8fafc" stroke="${c}" stroke-width="2.4"/>
+        <rect x="34" y="114" width="52" height="7" rx="2" fill="#1e293b"/>
+        <circle cx="92" cy="118" r="9" fill="#cbd5e1" stroke="#1e293b" stroke-width="2"/>
+        <ellipse cx="58" cy="144" rx="14" ry="5" fill="#fde047" stroke="#1e293b" stroke-width="1.8"/>`;
+    }
+  },
+  {
+    id: 'micropipette', name: 'Micropipeta', category: 'biologia', w: 46, h: 195, hasLiquid: false,
+    render(p) {
+      const c = p.accentColor || '#0284c7';
+      return `
+        <rect x="18" y="8" width="10" height="14" rx="2" fill="${c}" stroke="#1e293b" stroke-width="1.8"/>
+        <path d="M14,22 L32,22 L30,108 L26,154 L24,185 L22,185 L20,154 L16,108 Z" fill="#f8fafc" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round"/>
+        <rect x="16" y="28" width="14" height="30" rx="3" fill="${c}" fill-opacity="0.85"/>
+        <polygon points="20,154 26,154 24,186 22,186" fill="#fde047" stroke="#1e293b" stroke-width="1.4"/>`;
+    }
+  },
+  {
+    id: 'petri', name: 'Caja de Petri / Cultivo', category: 'biologia', w: 110, h: 52, hasLiquid: true, defaultLiquid: 45,
+    render(p, uid) {
+      const inner = 'M14,18 L14,34 A41,8 0 0,0 96,34 L96,18 Z';
+      return `
+        ${glassDefs(uid, inner)}
+        ${liquidRect(uid, p.liquid, p.liquidColor, 14, 18, 82, 24)}
+        <ellipse cx="55" cy="18" rx="43" ry="8" fill="rgba(224,242,254,0.28)" stroke="#1e293b" stroke-width="2.2"/>
+        <path d="M12,18 L12,34 A43,8 0 0,0 98,34 L98,18" fill="none" stroke="#1e293b" stroke-width="2.2"/>
+        <circle cx="38" cy="24" r="2.5" fill="#fde047"/><circle cx="54" cy="22" r="3" fill="#fde047"/><circle cx="68" cy="25" r="2.2" fill="#fde047"/>`;
+    }
+  },
+  {
+    id: 'slide', name: 'Portaobjetos', category: 'biologia', w: 140, h: 54, hasLiquid: false,
+    render(p) {
+      const c = p.accentColor || '#ec4899';
+      return `
+        <rect x="10" y="14" width="120" height="28" rx="2" fill="rgba(224,242,254,0.45)" stroke="#1e293b" stroke-width="2.2"/>
+        <rect x="52" y="16" width="36" height="24" fill="rgba(255,255,255,0.55)" stroke="#64748b" stroke-width="1.4"/>
+        <circle cx="70" cy="28" r="6" fill="${c}" fill-opacity="0.7"/>`;
+    }
+  },
+  {
+    id: 'cell', name: 'Célula eucariota', category: 'biologia', w: 130, h: 110, hasLiquid: false,
+    render(p) {
+      const c = p.accentColor || '#a855f7';
+      return `
+        <path d="M24,48 C14,22 48,10 80,18 C116,26 122,68 100,88 C74,106 28,96 20,70 Z" fill="#fdf4ff" stroke="${c}" stroke-width="3"/>
+        <circle cx="66" cy="54" r="18" fill="${c}" fill-opacity="0.35" stroke="${c}" stroke-width="2"/>
+        <circle cx="68" cy="54" r="6" fill="${c}"/>
+        <ellipse cx="38" cy="48" rx="8" ry="4" transform="rotate(-25 38 48)" fill="#f97316"/>
+        <ellipse cx="92" cy="68" rx="9" ry="4.5" transform="rotate(20 92 68)" fill="#f97316"/>`;
+    }
+  },
+  {
+    id: 'bacteria', name: 'Bacteria (Bacilo)', category: 'biologia', w: 135, h: 66, hasLiquid: false,
+    render(p) {
+      const c = p.accentColor || '#16a34a';
+      return `
+        <path d="M22,33 Q8,22 2,33 Q10,44 22,33" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/>
+        <rect x="24" y="16" width="84" height="34" rx="17" fill="#dcfce7" stroke="${c}" stroke-width="3"/>
+        <path d="M40,33 Q52,24 64,33 T88,33" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/>`;
+    }
+  },
+  {
+    id: 'loop', name: 'Asa bacteriológica', category: 'biologia', w: 150, h: 36, hasLiquid: false,
+    render(p) {
+      const c = p.accentColor || '#0284c7';
+      return `
+        <rect x="8" y="13" width="68" height="10" rx="4" fill="${c}" stroke="#1e293b" stroke-width="1.8"/>
+        <line x1="76" y1="18" x2="128" y2="18" stroke="#475569" stroke-width="2.4"/>
+        <circle cx="135" cy="18" r="7" fill="none" stroke="#475569" stroke-width="2.2"/>`;
+    }
+  },
+
+  // ================= FÍSICA =================
+  {
+    id: 'magnet', name: 'Imán de herradura', category: 'fisica', w: 96, h: 105, hasLiquid: false,
     render() {
       return `
-        <rect x="26" y="16" width="118" height="32" rx="6" fill="rgba(186,230,253,0.45)" stroke="#1e293b" stroke-width="2.2"/>
-        <line x1="8" y1="32" x2="162" y2="32" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round"/>
-        <line x1="8" y1="32" x2="162" y2="32" stroke="#e0f2fe" stroke-width="2" stroke-linecap="round"/>
-        <line x1="42" y1="48" x2="42" y2="60" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
-        <line x1="128" y1="4" x2="128" y2="16" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
-      `;
+        <path d="M22,16 L22,56 A26,26 0 0,0 74,56 L74,16" fill="none" stroke="#dc2626" stroke-width="16" stroke-linecap="butt"/>
+        <path d="M22,16 L22,42" fill="none" stroke="#2563eb" stroke-width="16"/>
+        <rect x="14" y="14" width="16" height="10" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.4"/>
+        <rect x="66" y="14" width="16" height="10" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.4"/>
+        <text x="22" y="34" font-size="10" font-weight="900" fill="#fff" text-anchor="middle">S</text>
+        <text x="74" y="34" font-size="10" font-weight="900" fill="#fff" text-anchor="middle">N</text>`;
     }
   },
   {
-    id: 'thermometer',
-    name: 'Termómetro',
-    category: 'accesorios',
-    w: 32,
-    h: 165,
-    hasLiquid: false,
+    id: 'dynamometer', name: 'Dinamómetro', category: 'fisica', w: 54, h: 165, hasLiquid: false,
+    render(p) {
+      const c = p.accentColor || '#0284c7';
+      return `
+        <circle cx="27" cy="14" r="6" fill="none" stroke="#1e293b" stroke-width="2.5"/>
+        <rect x="15" y="20" width="24" height="96" rx="4" fill="#f8fafc" stroke="${c}" stroke-width="2.4"/>
+        <line x1="27" y1="28" x2="27" y2="108" stroke="#94a3b8" stroke-width="2" stroke-dasharray="3 3"/>
+        <line x1="19" y1="74" x2="35" y2="74" stroke="#dc2626" stroke-width="2.5"/>
+        <line x1="27" y1="116" x2="27" y2="138" stroke="#1e293b" stroke-width="2.4"/>
+        <path d="M27,138 Q35,146 27,154 Q19,154 21,146" fill="none" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round"/>`;
+    }
+  },
+  {
+    id: 'battery', name: 'Batería / Pila', category: 'fisica', w: 110, h: 64, hasLiquid: false,
+    render(p) {
+      const c = p.accentColor || '#1e293b';
+      return `
+        <rect x="16" y="16" width="76" height="34" rx="4" fill="#f8fafc" stroke="${c}" stroke-width="2.6"/>
+        <rect x="16" y="16" width="24" height="34" rx="2" fill="#f59e0b" stroke="${c}" stroke-width="2"/>
+        <rect x="92" y="25" width="8" height="16" rx="2" fill="${c}"/>
+        <text x="28" y="37" font-size="13" font-weight="900" fill="#0f172a" text-anchor="middle">+</text>
+        <text x="76" y="37" font-size="14" font-weight="900" fill="#0f172a" text-anchor="middle">−</text>`;
+    }
+  },
+  {
+    id: 'bulb', name: 'Bombilla / Foco', category: 'fisica', w: 74, h: 105, hasLiquid: false,
+    render(p) {
+      const c = p.accentColor || '#fde047';
+      return `
+        <circle cx="37" cy="38" r="24" fill="${c}" fill-opacity="0.7" stroke="#1e293b" stroke-width="2.4"/>
+        <path d="M30,48 L30,34 Q37,26 44,34 L44,48" fill="none" stroke="#1e293b" stroke-width="1.8"/>
+        <rect x="27" y="61" width="20" height="22" rx="3" fill="#94a3b8" stroke="#1e293b" stroke-width="2.2"/>
+        <path d="M31,83 L43,83 L40,91 L34,91 Z" fill="#334155"/>`;
+    }
+  },
+  {
+    id: 'resistor', name: 'Resistencia eléctrica', category: 'fisica', w: 120, h: 48, hasLiquid: false,
+    render(p) {
+      const c = p.accentColor || '#0f172a';
+      return `
+        <line x1="8" y1="24" x2="26" y2="24" stroke="${c}" stroke-width="3" stroke-linecap="round"/>
+        <polyline points="26,24 34,10 46,38 58,10 70,38 82,10 92,24" fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+        <line x1="92" y1="24" x2="112" y2="24" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`;
+    }
+  },
+  {
+    id: 'multimeter', name: 'Multímetro digital', category: 'fisica', w: 96, h: 140, hasLiquid: false,
+    render(p) {
+      const c = p.accentColor || '#eab308';
+      return `
+        <rect x="14" y="10" width="68" height="120" rx="10" fill="${c}" stroke="#1e293b" stroke-width="2.5"/>
+        <rect x="24" y="20" width="48" height="26" rx="3" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.6"/>
+        <text x="48" y="38" font-size="11" font-family="monospace" font-weight="900" fill="#0f172a" text-anchor="middle">12.0 V</text>
+        <circle cx="48" cy="74" r="16" fill="#334155" stroke="#0f172a" stroke-width="2"/>
+        <line x1="48" y1="74" x2="58" y2="64" stroke="#f8fafc" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="32" cy="110" r="5" fill="#dc2626" stroke="#0f172a" stroke-width="1.5"/>
+        <circle cx="64" cy="110" r="5" fill="#0f172a"/>`;
+    }
+  },
+  {
+    id: 'prism', name: 'Prisma óptico', category: 'fisica', w: 120, h: 100, hasLiquid: false,
     render() {
       return `
-        <rect x="12" y="10" width="8" height="132" rx="4" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>
-        <line x1="16" y1="54" x2="16" y2="142" stroke="#ef4444" stroke-width="3.5"/>
-        <circle cx="16" cy="146" r="8" fill="#ef4444" stroke="#1e293b" stroke-width="2"/>
-        <g stroke="#475569" stroke-width="1.2">
-          <line x1="16" y1="26" x2="21" y2="26"/><line x1="16" y1="42" x2="21" y2="42"/>
-          <line x1="16" y1="58" x2="21" y2="58"/><line x1="16" y1="74" x2="21" y2="74"/>
-          <line x1="16" y1="90" x2="21" y2="90"/><line x1="16" y1="106" x2="21" y2="106"/>
-        </g>
-      `;
+        <line x1="8" y1="62" x2="44" y2="50" stroke="#0f172a" stroke-width="2.5"/>
+        <polygon points="60,14 20,84 100,84" fill="rgba(186,230,253,0.45)" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"/>
+        <line x1="78" y1="48" x2="112" y2="42" stroke="#ef4444" stroke-width="2.2"/>
+        <line x1="80" y1="53" x2="112" y2="54" stroke="#22c55e" stroke-width="2.2"/>
+        <line x1="82" y1="58" x2="112" y2="66" stroke="#3b82f6" stroke-width="2.2"/>`;
     }
   },
   {
-    id: 'stopper',
-    name: 'Tapón de hule',
-    category: 'accesorios',
-    w: 44,
-    h: 34,
-    hasLiquid: false,
-    render() {
-      return `<path d="M6,6 L38,6 L33,28 L11,28 Z" fill="#475569" stroke="#0f172a" stroke-width="2.2" stroke-linejoin="round"/>`;
+    id: 'pendulum', name: 'Péndulo simple', category: 'fisica', w: 110, h: 145, hasLiquid: false,
+    render(p) {
+      const c = p.accentColor || '#0284c7';
+      return `
+        <line x1="16" y1="14" x2="94" y2="14" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+        <line x1="55" y1="14" x2="82" y2="114" stroke="#475569" stroke-width="2.2"/>
+        <line x1="55" y1="14" x2="55" y2="122" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <circle cx="84" cy="120" r="14" fill="${c}" stroke="#1e293b" stroke-width="2.4"/>`;
     }
   },
+
+  // ================= MOLÉCULAS BÁSICAS =================
   {
-    id: 'tube',
-    name: 'Tubo conector',
-    category: 'accesorios',
-    w: 110,
-    h: 70,
-    hasLiquid: false,
+    id: 'mol_h2o', name: 'Agua (H₂O)', category: 'moleculas', w: 110, h: 85, hasLiquid: false,
     render() {
       return `
-        <path d="M12,56 L12,24 Q12,12 24,12 L86,12 Q98,12 98,24 L98,56" fill="none" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
-        <path d="M12,56 L12,24 Q12,12 24,12 L86,12 Q98,12 98,24 L98,56" fill="none" stroke="#e2e8f0" stroke-width="3" stroke-linecap="round"/>
-      `;
+        <line x1="55" y1="30" x2="26" y2="58" stroke="#334155" stroke-width="5" stroke-linecap="round"/>
+        <line x1="55" y1="30" x2="84" y2="58" stroke="#334155" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="55" cy="30" r="18" fill="#ef4444" stroke="#1e293b" stroke-width="2.2"/>
+        <circle cx="24" cy="60" r="12" fill="#f8fafc" stroke="#1e293b" stroke-width="2.2"/>
+        <circle cx="86" cy="60" r="12" fill="#f8fafc" stroke="#1e293b" stroke-width="2.2"/>
+        <text x="55" y="34" font-size="11" font-weight="900" fill="#fff" text-anchor="middle">O</text>
+        <text x="24" y="64" font-size="10" font-weight="900" fill="#0f172a" text-anchor="middle">H</text>
+        <text x="86" y="64" font-size="10" font-weight="900" fill="#0f172a" text-anchor="middle">H</text>`;
     }
   },
   {
-    id: 'rod',
-    name: 'Varilla de vidrio',
-    category: 'accesorios',
-    w: 24,
-    h: 145,
-    hasLiquid: false,
+    id: 'mol_co2', name: 'Dióxido de carbono (CO₂)', category: 'moleculas', w: 140, h: 64, hasLiquid: false,
     render() {
       return `
-        <line x1="12" y1="10" x2="12" y2="135" stroke="#1e293b" stroke-width="6" stroke-linecap="round"/>
-        <line x1="12" y1="10" x2="12" y2="135" stroke="#e0f2fe" stroke-width="2.5" stroke-linecap="round"/>
-      `;
+        <line x1="28" y1="29" x2="70" y2="29" stroke="#334155" stroke-width="3"/><line x1="28" y1="35" x2="70" y2="35" stroke="#334155" stroke-width="3"/>
+        <line x1="70" y1="29" x2="112" y2="29" stroke="#334155" stroke-width="3"/><line x1="70" y1="35" x2="112" y2="35" stroke="#334155" stroke-width="3"/>
+        <circle cx="70" cy="32" r="16" fill="#334155" stroke="#0f172a" stroke-width="2.2"/>
+        <circle cx="26" cy="32" r="15" fill="#ef4444" stroke="#0f172a" stroke-width="2.2"/>
+        <circle cx="114" cy="32" r="15" fill="#ef4444" stroke="#0f172a" stroke-width="2.2"/>
+        <text x="70" y="36" font-size="11" font-weight="900" fill="#fff" text-anchor="middle">C</text>
+        <text x="26" y="36" font-size="11" font-weight="900" fill="#fff" text-anchor="middle">O</text>
+        <text x="114" y="36" font-size="11" font-weight="900" fill="#fff" text-anchor="middle">O</text>`;
     }
   },
   {
-    id: 'mortar',
-    name: 'Mortero y pistilo',
-    category: 'accesorios',
-    w: 110,
-    h: 92,
-    hasLiquid: false,
+    id: 'mol_ch4', name: 'Metano (CH₄)', category: 'moleculas', w: 110, h: 110, hasLiquid: false,
     render() {
       return `
-        <path d="M68,14 L52,52" stroke="#94a3b8" stroke-width="11" stroke-linecap="round"/>
-        <path d="M68,14 L52,52" stroke="#1e293b" stroke-width="11" stroke-linecap="round" fill="none" opacity="0.15"/>
-        <path d="M16,44 Q16,80 42,82 L68,82 Q94,80 94,44 Z" fill="#f8fafc" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"/>
-        <ellipse cx="55" cy="44" rx="39" ry="7" fill="#e2e8f0" stroke="#1e293b" stroke-width="2.2"/>
-      `;
+        <line x1="55" y1="55" x2="55" y2="20" stroke="#334155" stroke-width="4"/>
+        <line x1="55" y1="55" x2="55" y2="90" stroke="#334155" stroke-width="4"/>
+        <line x1="55" y1="55" x2="20" y2="55" stroke="#334155" stroke-width="4"/>
+        <line x1="55" y1="55" x2="90" y2="55" stroke="#334155" stroke-width="4"/>
+        <circle cx="55" cy="55" r="16" fill="#334155" stroke="#0f172a" stroke-width="2.2"/>
+        <circle cx="55" cy="20" r="11" fill="#f8fafc" stroke="#0f172a" stroke-width="2"/>
+        <circle cx="55" cy="90" r="11" fill="#f8fafc" stroke="#0f172a" stroke-width="2"/>
+        <circle cx="20" cy="55" r="11" fill="#f8fafc" stroke="#0f172a" stroke-width="2"/>
+        <circle cx="90" cy="55" r="11" fill="#f8fafc" stroke="#0f172a" stroke-width="2"/>
+        <text x="55" y="59" font-size="11" font-weight="900" fill="#fff" text-anchor="middle">C</text>`;
     }
   },
   {
-    id: 'dropper',
-    name: 'Gotero',
-    category: 'accesorios',
-    w: 36,
-    h: 115,
-    hasLiquid: false,
+    id: 'mol_benzene', name: 'Anillo Benceno (C₆H₆)', category: 'moleculas', w: 100, h: 106, hasLiquid: false,
+    render(p) {
+      const c = p.accentColor || '#0f172a';
+      return `
+        <polygon points="50,12 84,31 84,71 50,90 16,71 16,31" fill="none" stroke="${c}" stroke-width="3.2" stroke-linejoin="round"/>
+        <circle cx="50" cy="51" r="21" fill="none" stroke="${c}" stroke-width="2.4"/>`;
+    }
+  },
+  {
+    id: 'mol_nh3', name: 'Amoníaco (NH₃)', category: 'moleculas', w: 110, h: 95, hasLiquid: false,
     render() {
       return `
-        <path d="M12,18 Q18,4 24,18 L24,38 L12,38 Z" fill="#dc2626" stroke="#1e293b" stroke-width="2"/>
-        <path d="M13,38 L13,82 L17,102 L19,102 L23,82 L23,38 Z" fill="rgba(224,242,254,0.3)" stroke="#1e293b" stroke-width="2"/>
-      `;
+        <line x1="55" y1="32" x2="24" y2="66" stroke="#334155" stroke-width="4.5"/>
+        <line x1="55" y1="32" x2="55" y2="74" stroke="#334155" stroke-width="4.5"/>
+        <line x1="55" y1="32" x2="86" y2="66" stroke="#334155" stroke-width="4.5"/>
+        <circle cx="55" cy="32" r="17" fill="#2563eb" stroke="#0f172a" stroke-width="2.2"/>
+        <circle cx="24" cy="68" r="11" fill="#f8fafc" stroke="#0f172a" stroke-width="2"/>
+        <circle cx="55" cy="76" r="11" fill="#f8fafc" stroke="#0f172a" stroke-width="2"/>
+        <circle cx="86" cy="68" r="11" fill="#f8fafc" stroke="#0f172a" stroke-width="2"/>
+        <text x="55" y="36" font-size="11" font-weight="900" fill="#fff" text-anchor="middle">N</text>`;
     }
   },
+
+  // ================= FLECHAS Y ANOTACIONES =================
   {
-    id: 'label',
-    name: 'Etiqueta de texto',
-    category: 'anotaciones',
-    w: 140,
-    h: 38,
-    isText: true,
-    defaultText: 'HCl 0.1 M',
+    id: 'label', name: 'Etiqueta de texto', category: 'anotaciones', w: 140, h: 38, isText: true, defaultText: 'HCl 0.1 M',
     render(p) {
       const txt = (p.text || 'Etiqueta').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       return `<text x="70" y="24" font-size="${p.fontSize || 16}" font-family="system-ui, sans-serif" font-weight="800" fill="${p.textColor || '#0f172a'}" text-anchor="middle">${txt}</text>`;
     }
   },
   {
-    id: 'arrow',
-    name: 'Flecha de flujo',
-    category: 'anotaciones',
-    w: 95,
-    h: 34,
-    isText: true,
-    defaultText: '',
+    id: 'arrow', name: 'Flecha recta', category: 'anotaciones', w: 100, h: 34, isText: true,
     render(p) {
-      const c = p.textColor || '#1e293b';
-      return `
-        <line x1="8" y1="17" x2="76" y2="17" stroke="${c}" stroke-width="3.2" stroke-linecap="round"/>
-        <polygon points="74,9 90,17 74,25" fill="${c}"/>
-      `;
+      const c = p.textColor || '#0f172a';
+      return `<line x1="8" y1="17" x2="80" y2="17" stroke="${c}" stroke-width="3.2" stroke-linecap="round"/><polygon points="78,9 94,17 78,25" fill="${c}"/>`;
     }
   },
   {
-    id: 'heatdelta',
-    name: 'Símbolo Calor (Δ)',
-    category: 'anotaciones',
-    w: 54,
-    h: 46,
-    isText: true,
-    defaultText: 'Δ',
+    id: 'arrow_eq', name: 'Flecha equilibrio (⇌)', category: 'anotaciones', w: 105, h: 40, isText: true,
+    render(p) {
+      const c = p.textColor || '#0f172a';
+      return `
+        <line x1="12" y1="14" x2="88" y2="14" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/>
+        <polyline points="78,8 90,14" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/>
+        <line x1="16" y1="26" x2="92" y2="26" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/>
+        <polyline points="14,26 26,32" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/>`;
+    }
+  },
+  {
+    id: 'arrow_bidir', name: 'Flecha doble (↔)', category: 'anotaciones', w: 105, h: 34, isText: true,
+    render(p) {
+      const c = p.textColor || '#0f172a';
+      return `
+        <line x1="20" y1="17" x2="85" y2="17" stroke="${c}" stroke-width="3" stroke-linecap="round"/>
+        <polygon points="22,9 6,17 22,25" fill="${c}"/>
+        <polygon points="83,9 99,17 83,25" fill="${c}"/>`;
+    }
+  },
+  {
+    id: 'arrow_curved', name: 'Flecha curva', category: 'anotaciones', w: 96, h: 64, isText: true,
+    render(p) {
+      const c = p.textColor || '#0f172a';
+      return `
+        <path d="M14,50 Q48,8 80,44" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/>
+        <polygon points="72,46 86,50 83,35" fill="${c}"/>`;
+    }
+  },
+  {
+    id: 'arrow_dashed', name: 'Flecha punteada', category: 'anotaciones', w: 100, h: 34, isText: true,
+    render(p) {
+      const c = p.textColor || '#0f172a';
+      return `<line x1="8" y1="17" x2="78" y2="17" stroke="${c}" stroke-width="3" stroke-dasharray="6 5" stroke-linecap="round"/><polygon points="76,9 94,17 76,25" fill="${c}"/>`;
+    }
+  },
+  {
+    id: 'heatdelta', name: 'Símbolo Calor (Δ)', category: 'anotaciones', w: 54, h: 46, isText: true, defaultText: 'Δ',
     render(p) {
       return `<text x="27" y="34" font-size="30" font-family="serif" font-weight="900" fill="${p.textColor || '#dc2626'}" text-anchor="middle">Δ</text>`;
     }
@@ -534,14 +712,14 @@ window.LAB_TEMPLATES = {
       { type: 'label', x: 445, y: 345, scale: 1, rotation: 0, text: 'Filtrado', fontSize: 14, textColor: '#1d4ed8' }
     ]
   },
-  calentamiento: {
-    name: 'Calentamiento en Vaso',
+  circuito: {
+    name: 'Circuito Eléctrico Básico',
     items: [
-      { type: 'tripod', x: 300, y: 245, scale: 1.1, rotation: 0 },
-      { type: 'bunsen', x: 327, y: 240, scale: 0.9, rotation: 0, flame: true },
-      { type: 'beaker', x: 315, y: 125, scale: 1.05, rotation: 0, liquid: 60, liquidColor: '#38bdf8' },
-      { type: 'thermometer', x: 385, y: 75, scale: 0.85, rotation: 8 },
-      { type: 'label', x: 455, y: 165, scale: 1, rotation: 0, text: 'Solución acuosa', fontSize: 14, textColor: '#0f172a' }
+      { type: 'battery', x: 210, y: 220, scale: 1.0, rotation: 0 },
+      { type: 'resistor', x: 350, y: 140, scale: 1.0, rotation: 0 },
+      { type: 'bulb', x: 490, y: 205, scale: 1.0, rotation: 0 },
+      { type: 'arrow', x: 330, y: 235, scale: 0.9, rotation: 0, textColor: '#dc2626' },
+      { type: 'label', x: 345, y: 110, scale: 1, rotation: 0, text: 'R = 100 Ω', fontSize: 15, textColor: '#0f172a' }
     ]
   },
   destilacion: {
@@ -549,7 +727,6 @@ window.LAB_TEMPLATES = {
     items: [
       { type: 'bunsen', x: 185, y: 275, scale: 0.85, rotation: 0, flame: true },
       { type: 'roundflask', x: 175, y: 165, scale: 1.0, rotation: 0, liquid: 55, liquidColor: '#eab308' },
-      { type: 'stopper', x: 205, y: 155, scale: 0.75, rotation: 0 },
       { type: 'thermometer', x: 211, y: 48, scale: 0.8, rotation: 0 },
       { type: 'condenser', x: 255, y: 170, scale: 1.05, rotation: 16 },
       { type: 'erlenmeyer', x: 420, y: 235, scale: 0.95, rotation: 0, liquid: 30, liquidColor: '#bae6fd' },

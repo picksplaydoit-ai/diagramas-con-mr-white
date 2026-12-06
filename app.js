@@ -11,6 +11,7 @@
     selectedId: null,
     showGrid: true,
     snapGrid: true,
+    zoom: 1,
     nextUid: 1
   };
   let history = [];
@@ -18,6 +19,22 @@
   let activeCategory = 'all';
   let searchQuery = '';
   let dragInfo = null;
+
+  function setMobileView(view) {
+    const ws = document.getElementById('workspace');
+    if (ws) ws.setAttribute('data-mobile-view', view);
+    document.querySelectorAll('.mobile-tab-btn').forEach(b => {
+      b.classList.toggle('is-active', b.dataset.view === view);
+    });
+  }
+
+  function applyZoom() {
+    const z = state.zoom || 1;
+    svg.style.width = Math.round(820 * z) + 'px';
+    svg.style.height = Math.round(540 * z) + 'px';
+    const lbl = document.getElementById('zoom-label');
+    if (lbl) lbl.innerText = Math.round(z * 100) + '%';
+  }
 
   function equipById(id) {
     return window.LAB_EQUIPMENT.find(e => e.id === id);
@@ -80,6 +97,7 @@
       flipX: !!opts.flipX,
       liquid: opts.liquid !== undefined ? opts.liquid : (def.defaultLiquid || 0),
       liquidColor: opts.liquidColor || '#bae6fd',
+      accentColor: opts.accentColor || '',
       flame: opts.flame !== undefined ? opts.flame : (def.defaultFlame !== false),
       text: opts.text !== undefined ? opts.text : (def.defaultText || ''),
       fontSize: opts.fontSize || 16,
@@ -88,6 +106,7 @@
     state.items.push(item);
     state.selectedId = uid;
     renderAll();
+    if (window.innerWidth <= 960) setMobileView('canvas');
   }
 
   function loadTemplate(key) {
@@ -228,6 +247,12 @@
     rect.setAttribute('rx', 6);
     rect.setAttribute('transform', `rotate(${item.rotation}, ${cx}, ${cy})`);
     selectionLayer.appendChild(rect);
+    updateMobileQuickbar();
+  }
+
+  function updateMobileQuickbar() {
+    const qb = document.getElementById('mobile-quickbar');
+    if (qb) qb.classList.toggle('is-visible', !!state.selectedId);
   }
 
   function renderLibrary() {
@@ -310,6 +335,19 @@
           <div class="swatch-grid">
             ${window.LIQUID_SWATCHES.map(s => `<button type="button" class="swatch-btn ${item.liquidColor === s.color ? 'is-active' : ''}" data-color="${s.color}" title="${s.name}" style="background:${s.color};"></button>`).join('')}
           </div>
+          <input type="color" id="inp-liquid-custom" value="${item.liquidColor || '#bae6fd'}" title="Color personalizado" style="width:100%;height:30px;border-radius:8px;border:1px solid #cbd5e1;cursor:pointer;">
+        </div>
+      `;
+    }
+
+    if (!def.isText && !def.hasLiquid) {
+      html += `
+        <div class="prop-group">
+          <div class="prop-label"><span>Color / Acento</span></div>
+          <div class="swatch-grid">
+            ${window.ACCENT_SWATCHES.map(c => `<button type="button" class="swatch-btn accent-swatch ${item.accentColor === c ? 'is-active' : ''}" data-accent="${c}" style="background:${c};"></button>`).join('')}
+          </div>
+          <input type="color" id="inp-accent-custom" value="${item.accentColor || '#0284c7'}" style="width:100%;height:30px;border-radius:8px;border:1px solid #cbd5e1;cursor:pointer;">
         </div>
       `;
     }
@@ -366,7 +404,10 @@
 
     const bind = (id, ev, fn) => { const el = document.getElementById(id); if (el) el.addEventListener(ev, fn); };
     bind('inp-liquid', 'input', (e) => { item.liquid = Number(e.target.value); renderCanvas(); e.target.previousElementSibling.lastElementChild.innerText = item.liquid + '%'; saveLocal(); });
-    box.querySelectorAll('.swatch-btn').forEach(b => b.addEventListener('click', () => { snapshot(); item.liquidColor = b.dataset.color; renderAll(); }));
+    box.querySelectorAll('.swatch-btn[data-color]').forEach(b => b.addEventListener('click', () => { snapshot(); item.liquidColor = b.dataset.color; renderAll(); }));
+    bind('inp-liquid-custom', 'input', (e) => { item.liquidColor = e.target.value; renderCanvas(); saveLocal(); });
+    box.querySelectorAll('.accent-swatch').forEach(b => b.addEventListener('click', () => { snapshot(); item.accentColor = b.dataset.accent; renderAll(); }));
+    bind('inp-accent-custom', 'input', (e) => { item.accentColor = e.target.value; renderCanvas(); saveLocal(); });
     bind('btn-toggle-flame', 'click', () => { snapshot(); item.flame = !item.flame; renderAll(); });
     bind('inp-text', 'input', (e) => { item.text = e.target.value; renderCanvas(); saveLocal(); });
     bind('inp-fontsize', 'input', (e) => { item.fontSize = Number(e.target.value); renderCanvas(); e.target.previousElementSibling.lastElementChild.innerText = item.fontSize + 'px'; saveLocal(); });
@@ -383,6 +424,7 @@
   function renderAll() {
     renderCanvas();
     renderInspector();
+    updateMobileQuickbar();
     saveLocal();
   }
 
@@ -502,8 +544,17 @@
     searchQuery = e.target.value;
     renderLibrary();
   });
+  document.getElementById('btn-zoom-in').onclick = () => { state.zoom = Math.min(1.8, +(state.zoom + 0.15).toFixed(2)); applyZoom(); };
+  document.getElementById('btn-zoom-out').onclick = () => { state.zoom = Math.max(0.6, +(state.zoom - 0.15).toFixed(2)); applyZoom(); };
+  document.querySelectorAll('.mobile-tab-btn').forEach(b => {
+    b.onclick = () => setMobileView(b.dataset.view);
+  });
+  document.getElementById('mq-props').onclick = () => setMobileView('inspector');
+  document.getElementById('mq-dup').onclick = duplicateSelected;
+  document.getElementById('mq-del').onclick = deleteSelected;
 
   // Inicialización
+  applyZoom();
   renderLibrary();
   if (!loadLocal()) {
     loadTemplate('titulacion');
