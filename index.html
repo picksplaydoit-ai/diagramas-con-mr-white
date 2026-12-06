@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diagramas con Mr. White — Editor de Laboratorio</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">MW</div>
+      <div>
+        <div class="brand-title">Diagramas con Mr. White</div>
+        <div class="brand-sub">Laboratorio Digital Gratuito</div>
+      </div>
+    </div>
+
+    <div class="toolbar-actions">
+      <button type="button" id="btn-undo" class="tb-btn" title="Deshacer (Ctrl+Z)">↶ Deshacer</button>
+      <button type="button" id="btn-redo" class="tb-btn" title="Rehacer (Ctrl+Y)">↷ Rehacer</button>
+      <span class="tb-sep"></span>
+      <button type="button" id="btn-grid" class="tb-btn is-active" title="Mostrar cuadrícula">Cuadrícula</button>
+      <button type="button" id="btn-snap" class="tb-btn is-active" title="Ajustar a cuadrícula">Imán</button>
+      <button type="button" id="btn-clear" class="tb-btn tb-btn-danger" title="Limpiar lienzo">Limpiar</button>
+      <span class="tb-sep"></span>
+      <button type="button" id="btn-export-svg" class="tb-btn tb-btn-primary">⬇ SVG</button>
+      <button type="button" id="btn-export-png" class="tb-btn tb-btn-success">⬇ PNG</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- PANEL IZQUIERDO: MATERIAL -->
+    <aside class="panel">
+      <div class="panel-header">
+        <div class="panel-title">Material de Laboratorio</div>
+        <input type="search" id="equip-search" class="search-input" placeholder="Buscar vaso, matraz, mechero...">
+      </div>
+      <div id="cat-pills" class="cat-pills"></div>
+      <div id="equip-grid" class="equip-grid"></div>
+    </aside>
+
+    <!-- CENTRO: LIENZO SVG -->
+    <section class="canvas-stage">
+      <div class="canvas-paper">
+        <svg id="lab-svg" viewBox="0 0 820 540" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="small-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+              <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e2e8f0" stroke-width="0.8"/>
+            </pattern>
+            <pattern id="big-grid" width="100" height="100" patternUnits="userSpaceOnUse">
+              <rect width="100" height="100" fill="url(#small-grid)"/>
+              <path d="M 100 0 L 0 0 0 100" fill="none" stroke="#cbd5e1" stroke-width="1.1"/>
+            </pattern>
+          </defs>
+          <g id="grid-layer">
+            <rect width="820" height="540" fill="url(#big-grid)"/>
+          </g>
+          <g id="items-layer"></g>
+          <g id="selection-layer"></g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- PANEL DERECHO: PROPIEDADES Y PLANTILLAS -->
+    <aside class="panel panel-right">
+      <div class="panel-header">
+        <div class="panel-title" style="margin-bottom:0;">Propiedades / Plantillas</div>
+      </div>
+      <div id="inspector-content" class="inspector-body"></div>
+    </aside>
+  </main>
+
+  <script src="equipment.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
