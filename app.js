@@ -229,6 +229,15 @@
     renderAll();
   }
 
+  function selectAllItems() {
+    if (!state.items.length) return;
+    state.selectedIds = state.items.map(i => i.uid);
+    state.selectedId = state.selectedIds[0];
+    renderSelection();
+    renderInspector();
+    if (window.innerWidth <= 960) setMobileView('canvas');
+  }
+
   function getSvgPoint(clientX, clientY) {
     const rect = svg.getBoundingClientRect();
     const vb = svg.viewBox.baseVal;
@@ -702,6 +711,7 @@
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
     else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); }
+    else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a') { e.preventDefault(); selectAllItems(); }
     else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') { e.preventDefault(); duplicateSelected(); }
     else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); deleteSelected(); }
   });
@@ -719,6 +729,7 @@
     multiMode = !multiMode;
     e.currentTarget.classList.toggle('is-active', multiMode);
   };
+  document.getElementById('btn-select-all').onclick = selectAllItems;
   document.getElementById('btn-grid').onclick = (e) => {
     state.showGrid = !state.showGrid;
     e.currentTarget.classList.toggle('is-active', state.showGrid);
