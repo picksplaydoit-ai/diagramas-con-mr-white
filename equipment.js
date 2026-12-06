@@ -1084,5 +1084,39 @@ window.LAB_TEMPLATES = {
       { type: 'erlenmeyer', x: 420, y: 235, scale: 0.95, rotation: 0, liquid: 30, liquidColor: '#bae6fd' },
       { type: 'label', x: 325, y: 145, scale: 1, rotation: 0, text: 'Condensador', fontSize: 14, textColor: '#0284c7' }
     ]
+  },
+  filtracion_vacio: {
+    name: 'Filtración al Vacío',
+    items: [
+      { type: 'kitasato', x: 220, y: 240, scale: 1.05, rotation: 0, liquid: 40, liquidColor: '#bae6fd' },
+      { type: 'buchner_funnel', x: 230, y: 135, scale: 0.95, rotation: 0 },
+      { type: 'vacuum_pump', x: 455, y: 270, scale: 1.0, rotation: 0 },
+      { type: 'connector', x1: 322, y1: 280, x2: 470, y2: 330, accentColor: '#334155' },
+      { type: 'label', x: 185, y: 110, scale: 1, rotation: 0, text: 'Embudo Büchner', fontSize: 13, textColor: '#0f172a' },
+      { type: 'label', x: 460, y: 245, scale: 1, rotation: 0, text: 'Bomba de vacío', fontSize: 13, textColor: '#0284c7' }
+    ]
+  },
+  prep_hplc: {
+    name: 'Preparación Muestra HPLC',
+    items: [
+      { type: 'eppendorf', x: 145, y: 210, scale: 1.0, rotation: 0, liquid: 60, liquidColor: '#ec4899' },
+      { type: 'arrow', x: 220, y: 255, scale: 0.85, rotation: 0, textColor: '#0f172a' },
+      { type: 'syringe', x: 335, y: 135, scale: 0.85, rotation: 0, liquid: 55, liquidColor: '#ec4899' },
+      { type: 'hplc_filter', x: 321, y: 280, scale: 1.0, rotation: 0, accentColor: '#0284c7' },
+      { type: 'hplc_vial', x: 335, y: 365, scale: 1.0, rotation: 0, liquid: 50, liquidColor: '#ec4899' },
+      { type: 'arrow', x: 415, y: 295, scale: 0.85, rotation: 0, textColor: '#0284c7' },
+      { type: 'hplc', x: 525, y: 210, scale: 1.05, rotation: 0 },
+      { type: 'label', x: 405, y: 265, scale: 1, rotation: 0, text: '0.22 µm', fontSize: 13, textColor: '#0284c7' }
+    ]
+  },
+  extraccion: {
+    name: 'Extracción Líquido-Líquido',
+    items: [
+      { type: 'stand', x: 245, y: 135, scale: 1.15, rotation: 0 },
+      { type: 'sepfunnel', x: 342, y: 145, scale: 1.0, rotation: 0, liquid: 55, liquidColor: '#eab308' },
+      { type: 'erlenmeyer', x: 328, y: 325, scale: 0.95, rotation: 0, liquid: 30, liquidColor: '#bae6fd' },
+      { type: 'label', x: 435, y: 205, scale: 1, rotation: 0, text: 'Fase orgánica', fontSize: 13, textColor: '#ca8a04' },
+      { type: 'label', x: 435, y: 380, scale: 1, rotation: 0, text: 'Fase acuosa', fontSize: 13, textColor: '#0284c7' }
+    ]
   }
 };

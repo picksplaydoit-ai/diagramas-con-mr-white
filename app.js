@@ -1,7 +1,8 @@
 // Motor del editor SVG — Diagramas con Mr. White
 (function () {
-  const STORAGE_KEY = 'mr_white_diagram_v1';
+  const STORAGE_KEY = 'mr_white_diagram_v2';
   const svg = document.getElementById('lab-svg');
+  const titleLayer = document.getElementById('title-layer');
   const itemsLayer = document.getElementById('items-layer');
   const selectionLayer = document.getElementById('selection-layer');
   const gridLayer = document.getElementById('grid-layer');
@@ -9,9 +10,12 @@
   let state = {
     items: [],
     selectedId: null,
+    selectedIds: [],
     showGrid: true,
     snapGrid: true,
     zoom: 1,
+    practiceTitle: '',
+    practiceAuthor: '',
     nextUid: 1
   };
   let history = [];
@@ -19,6 +23,13 @@
   let activeCategory = 'all';
   let searchQuery = '';
   let dragInfo = null;
+  let pipeMode = false;
+  let pipeStart = null;
+  let multiMode = false;
+
+  function equipById(id) {
+    return window.LAB_EQUIPMENT.find(e => e.id === id);
+  }
 
   function setMobileView(view) {
     const ws = document.getElementById('workspace');
@@ -36,10 +47,6 @@
     if (lbl) lbl.innerText = Math.round(z * 100) + '%';
   }
 
-  function equipById(id) {
-    return window.LAB_EQUIPMENT.find(e => e.id === id);
-  }
-
   function snapshot() {
     history.push(JSON.stringify(state.items));
     if (history.length > 40) history.shift();
@@ -50,7 +57,8 @@
     if (!history.length) return;
     redoStack.push(JSON.stringify(state.items));
     state.items = JSON.parse(history.pop());
-    if (!state.items.some(i => i.uid === state.selectedId)) state.selectedId = null;
+    state.selectedIds = state.selectedIds.filter(id => state.items.some(i => i.uid === id));
+    state.selectedId = state.selectedIds[0] || null;
     renderAll();
   }
 
@@ -58,13 +66,19 @@
     if (!redoStack.length) return;
     history.push(JSON.stringify(state.items));
     state.items = JSON.parse(redoStack.pop());
-    if (!state.items.some(i => i.uid === state.selectedId)) state.selectedId = null;
+    state.selectedIds = state.selectedIds.filter(id => state.items.some(i => i.uid === id));
+    state.selectedId = state.selectedIds[0] || null;
     renderAll();
   }
 
   function saveLocal() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ items: state.items, nextUid: state.nextUid }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        items: state.items,
+        nextUid: state.nextUid,
+        practiceTitle: state.practiceTitle,
+        practiceAuthor: state.practiceAuthor
+      }));
     } catch (e) {}
   }
 
@@ -76,6 +90,10 @@
       if (Array.isArray(parsed.items) && parsed.items.length > 0) {
         state.items = parsed.items;
         state.nextUid = parsed.nextUid || (parsed.items.length + 1);
+        state.practiceTitle = parsed.practiceTitle || '';
+        state.practiceAuthor = parsed.practiceAuthor || '';
+        document.getElementById('inp-practice-title').value = state.practiceTitle;
+        document.getElementById('inp-practice-author').value = state.practiceAuthor;
         return true;
       }
     } catch (e) {}
@@ -95,6 +113,7 @@
       scale: opts.scale || 1,
       rotation: opts.rotation || 0,
       flipX: !!opts.flipX,
+      locked: false,
       liquid: opts.liquid !== undefined ? opts.liquid : (def.defaultLiquid || 0),
       liquidColor: opts.liquidColor || '#bae6fd',
       accentColor: opts.accentColor || '',
@@ -105,8 +124,25 @@
     };
     state.items.push(item);
     state.selectedId = uid;
+    state.selectedIds = [uid];
     renderAll();
     if (window.innerWidth <= 960) setMobileView('canvas');
+  }
+
+  function addConnector(x1, y1, x2, y2, accentColor = '#334155') {
+    snapshot();
+    const uid = state.nextUid++;
+    const item = {
+      uid,
+      type: 'connector',
+      x1, y1, x2, y2,
+      locked: false,
+      accentColor
+    };
+    state.items.push(item);
+    state.selectedId = uid;
+    state.selectedIds = [uid];
+    renderAll();
   }
 
   function loadTemplate(key) {
@@ -115,7 +151,18 @@
     snapshot();
     state.items = [];
     state.selectedId = null;
+    state.selectedIds = [];
     tpl.items.forEach(t => {
+      if (t.type === 'connector') {
+        state.items.push({
+          uid: state.nextUid++,
+          type: 'connector',
+          x1: t.x1, y1: t.y1, x2: t.x2, y2: t.y2,
+          locked: false,
+          accentColor: t.accentColor || '#334155'
+        });
+        return;
+      }
       const def = equipById(t.type);
       if (!def) return;
       state.items.push({
@@ -126,8 +173,10 @@
         scale: t.scale || 1,
         rotation: t.rotation || 0,
         flipX: !!t.flipX,
+        locked: false,
         liquid: t.liquid !== undefined ? t.liquid : (def.defaultLiquid || 0),
         liquidColor: t.liquidColor || '#bae6fd',
+        accentColor: t.accentColor || '',
         flame: t.flame !== undefined ? t.flame : true,
         text: t.text || def.defaultText || '',
         fontSize: t.fontSize || 16,
@@ -138,10 +187,12 @@
   }
 
   function deleteSelected() {
-    if (!state.selectedId) return;
+    if (!state.selectedIds.length) return;
     snapshot();
-    state.items = state.items.filter(i => i.uid !== state.selectedId);
+    const delSet = new Set(state.selectedIds);
+    state.items = state.items.filter(i => !delSet.has(i.uid));
     state.selectedId = null;
+    state.selectedIds = [];
     renderAll();
   }
 
@@ -149,9 +200,12 @@
     const src = state.items.find(i => i.uid === state.selectedId);
     if (!src) return;
     snapshot();
-    const copy = { ...src, uid: state.nextUid++, x: src.x + 24, y: src.y + 24 };
+    const copy = src.type === 'connector'
+      ? { ...src, uid: state.nextUid++, x1: src.x1 + 20, y1: src.y1 + 20, x2: src.x2 + 20, y2: src.y2 + 20, locked: false }
+      : { ...src, uid: state.nextUid++, x: src.x + 24, y: src.y + 24, locked: false };
     state.items.push(copy);
     state.selectedId = copy.uid;
+    state.selectedIds = [copy.uid];
     renderAll();
   }
 
@@ -171,6 +225,7 @@
     snapshot();
     state.items = [];
     state.selectedId = null;
+    state.selectedIds = [];
     renderAll();
   }
 
@@ -183,40 +238,89 @@
     };
   }
 
+  function renderTitleLayer() {
+    titleLayer.innerHTML = '';
+    const t = (state.practiceTitle || '').trim();
+    const a = (state.practiceAuthor || '').trim();
+    if (!t && !a) return;
+    const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    let markup = `<rect x="16" y="10" width="788" height="${t && a ? 44 : 28}" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>`;
+    if (t) markup += `<text x="28" y="29" font-size="14" font-family="system-ui, sans-serif" font-weight="800" fill="#0f172a">${esc(t)}</text>`;
+    if (a) markup += `<text x="28" y="${t ? 46 : 29}" font-size="11" font-family="system-ui, sans-serif" font-weight="700" fill="#475569">Alumno: ${esc(a)}</text>`;
+    titleLayer.innerHTML = markup;
+  }
+
+  function renderConnectorPath(item) {
+    const dx = Math.abs(item.x2 - item.x1);
+    const sag = Math.max(24, dx * 0.28);
+    const d = `M${item.x1},${item.y1} C${item.x1},${item.y1 + sag} ${item.x2},${item.y2 + sag} ${item.x2},${item.y2}`;
+    const c = item.accentColor || '#334155';
+    return `
+      <path d="${d}" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round"/>
+      <path d="${d}" fill="none" stroke="#e2e8f0" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="${item.x1}" cy="${item.y1}" r="4.5" fill="${c}"/>
+      <circle cx="${item.x2}" cy="${item.y2}" r="4.5" fill="${c}"/>
+    `;
+  }
+
   function renderCanvas() {
     gridLayer.style.display = state.showGrid ? 'block' : 'none';
+    renderTitleLayer();
     itemsLayer.innerHTML = '';
     selectionLayer.innerHTML = '';
 
     state.items.forEach(item => {
-      const def = equipById(item.type);
-      if (!def) return;
       const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
       g.setAttribute('class', 'lab-item-group');
       g.setAttribute('data-uid', item.uid);
 
-      const cx = def.w / 2;
-      const cy = def.h / 2;
-      const sx = item.flipX ? -item.scale : item.scale;
-      const sy = item.scale;
-      g.setAttribute(
-        'transform',
-        `translate(${item.x}, ${item.y}) translate(${cx * item.scale}, ${cy * item.scale}) rotate(${item.rotation}) scale(${sx}, ${sy}) translate(${-cx}, ${-cy})`
-      );
-      g.innerHTML = def.render(item, item.uid);
+      if (item.type === 'connector') {
+        g.innerHTML = renderConnectorPath(item);
+      } else {
+        const def = equipById(item.type);
+        if (!def) return;
+        const cx = def.w / 2;
+        const cy = def.h / 2;
+        const sx = item.flipX ? -item.scale : item.scale;
+        const sy = item.scale;
+        g.setAttribute(
+          'transform',
+          `translate(${item.x}, ${item.y}) translate(${cx * item.scale}, ${cy * item.scale}) rotate(${item.rotation}) scale(${sx}, ${sy}) translate(${-cx}, ${-cy})`
+        );
+        g.innerHTML = def.render(item, item.uid);
+      }
 
       g.addEventListener('pointerdown', (e) => {
+        if (pipeMode) return;
         e.stopPropagation();
-        state.selectedId = item.uid;
+        if (e.shiftKey || multiMode) {
+          if (state.selectedIds.includes(item.uid)) {
+            if (state.selectedIds.length > 1) {
+              state.selectedIds = state.selectedIds.filter(id => id !== item.uid);
+              state.selectedId = state.selectedIds[0];
+            }
+          } else {
+            state.selectedIds.push(item.uid);
+            state.selectedId = item.uid;
+          }
+        } else {
+          if (!state.selectedIds.includes(item.uid)) {
+            state.selectedIds = [item.uid];
+          }
+          state.selectedId = item.uid;
+        }
+
         const pt = getSvgPoint(e.clientX, e.clientY);
-        dragInfo = {
-          uid: item.uid,
-          startX: pt.x,
-          startY: pt.y,
-          origX: item.x,
-          origY: item.y,
-          moved: false
-        };
+        const origins = {};
+        state.selectedIds.forEach(id => {
+          const it = state.items.find(x => x.uid === id);
+          if (it && !it.locked) {
+            origins[id] = it.type === 'connector'
+              ? { x1: it.x1, y1: it.y1, x2: it.x2, y2: it.y2 }
+              : { x: it.x, y: it.y };
+          }
+        });
+        dragInfo = { startX: pt.x, startY: pt.y, origins, moved: false };
         renderSelection();
         renderInspector();
       });
@@ -229,30 +333,48 @@
 
   function renderSelection() {
     selectionLayer.innerHTML = '';
-    const item = state.items.find(i => i.uid === state.selectedId);
-    if (!item) return;
-    const def = equipById(item.type);
-    if (!def) return;
-    const w = def.w * item.scale;
-    const h = def.h * item.scale;
-    const cx = item.x + w / 2;
-    const cy = item.y + h / 2;
-
-    const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-    rect.setAttribute('class', 'selection-box');
-    rect.setAttribute('x', item.x - 4);
-    rect.setAttribute('y', item.y - 4);
-    rect.setAttribute('width', w + 8);
-    rect.setAttribute('height', h + 8);
-    rect.setAttribute('rx', 6);
-    rect.setAttribute('transform', `rotate(${item.rotation}, ${cx}, ${cy})`);
-    selectionLayer.appendChild(rect);
+    state.selectedIds.forEach(id => {
+      const item = state.items.find(i => i.uid === id);
+      if (!item) return;
+      if (item.type === 'connector') {
+        const minX = Math.min(item.x1, item.x2) - 8;
+        const minY = Math.min(item.y1, item.y2) - 8;
+        const w = Math.abs(item.x2 - item.x1) + 16;
+        const h = Math.abs(item.y2 - item.y1) + 32;
+        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        rect.setAttribute('class', 'selection-box');
+        rect.setAttribute('x', minX);
+        rect.setAttribute('y', minY);
+        rect.setAttribute('width', w);
+        rect.setAttribute('height', h);
+        rect.setAttribute('rx', 6);
+        if (item.locked) rect.setAttribute('stroke', '#f59e0b');
+        selectionLayer.appendChild(rect);
+        return;
+      }
+      const def = equipById(item.type);
+      if (!def) return;
+      const w = def.w * item.scale;
+      const h = def.h * item.scale;
+      const cx = item.x + w / 2;
+      const cy = item.y + h / 2;
+      const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      rect.setAttribute('class', 'selection-box');
+      rect.setAttribute('x', item.x - 4);
+      rect.setAttribute('y', item.y - 4);
+      rect.setAttribute('width', w + 8);
+      rect.setAttribute('height', h + 8);
+      rect.setAttribute('rx', 6);
+      rect.setAttribute('transform', `rotate(${item.rotation}, ${cx}, ${cy})`);
+      if (item.locked) rect.setAttribute('stroke', '#f59e0b');
+      selectionLayer.appendChild(rect);
+    });
     updateMobileQuickbar();
   }
 
   function updateMobileQuickbar() {
     const qb = document.getElementById('mobile-quickbar');
-    if (qb) qb.classList.toggle('is-visible', !!state.selectedId);
+    if (qb) qb.classList.toggle('is-visible', state.selectedIds.length > 0);
   }
 
   function renderLibrary() {
@@ -303,7 +425,7 @@
       box.innerHTML = `
         <div class="empty-hint">
           <strong>Sin selección</strong><br>
-          Toca o haz clic en cualquier material del lienzo para cambiar su nivel de líquido, color, tamaño, rotación o texto.
+          Toca cualquier material del lienzo para editarlo, usa <strong>〰 Manguera</strong> para conectar equipos o elige una plantilla:
         </div>
         <div class="prop-group">
           <div class="prop-label"><span>Plantillas rápidas</span></div>
@@ -315,14 +437,18 @@
         const b = document.createElement('button');
         b.className = 'template-btn';
         b.innerText = v.name;
-        b.onclick = () => loadTemplate(k);
+        b.onclick = () => {
+          loadTemplate(k);
+          if (window.innerWidth <= 960) setMobileView('canvas');
+        };
         tplList.appendChild(b);
       });
       return;
     }
 
-    const def = equipById(item.type);
-    let html = `<div class="prop-label"><span>${def.name}</span><span>#${item.uid}</span></div>`;
+    const title = item.type === 'connector' ? 'Manguera / Conector' : equipById(item.type).name;
+    const def = item.type === 'connector' ? {} : equipById(item.type);
+    let html = `<div class="prop-label"><span>${title}</span><span>${state.selectedIds.length > 1 ? state.selectedIds.length + ' sel.' : '#' + item.uid}</span></div>`;
 
     if (def.hasLiquid) {
       html += `
@@ -335,12 +461,12 @@
           <div class="swatch-grid">
             ${window.LIQUID_SWATCHES.map(s => `<button type="button" class="swatch-btn ${item.liquidColor === s.color ? 'is-active' : ''}" data-color="${s.color}" title="${s.name}" style="background:${s.color};"></button>`).join('')}
           </div>
-          <input type="color" id="inp-liquid-custom" value="${item.liquidColor || '#bae6fd'}" title="Color personalizado" style="width:100%;height:30px;border-radius:8px;border:1px solid #cbd5e1;cursor:pointer;">
+          <input type="color" id="inp-liquid-custom" value="${item.liquidColor || '#bae6fd'}" style="width:100%;height:30px;border-radius:8px;border:1px solid #cbd5e1;cursor:pointer;">
         </div>
       `;
     }
 
-    if (!def.isText && !def.hasLiquid) {
+    if (item.type === 'connector' || (!def.isText && !def.hasLiquid)) {
       html += `
         <div class="prop-group">
           <div class="prop-label"><span>Color / Acento</span></div>
@@ -382,22 +508,28 @@
       `;
     }
 
+    if (item.type !== 'connector') {
+      html += `
+        <div class="prop-group">
+          <div class="prop-label"><span>Tamaño (escala)</span><span>${Math.round(item.scale * 100)}%</span></div>
+          <input type="range" min="0.4" max="2.2" step="0.05" value="${item.scale}" id="inp-scale" class="prop-range">
+        </div>
+        <div class="prop-group">
+          <div class="prop-label"><span>Rotación</span><span>${item.rotation}°</span></div>
+          <input type="range" min="-180" max="180" step="5" value="${item.rotation}" id="inp-rot" class="prop-range">
+        </div>
+      `;
+    }
+
     html += `
-      <div class="prop-group">
-        <div class="prop-label"><span>Tamaño (escala)</span><span>${Math.round(item.scale * 100)}%</span></div>
-        <input type="range" min="0.4" max="2.2" step="0.05" value="${item.scale}" id="inp-scale" class="prop-range">
-      </div>
-      <div class="prop-group">
-        <div class="prop-label"><span>Rotación</span><span>${item.rotation}°</span></div>
-        <input type="range" min="-180" max="180" step="5" value="${item.rotation}" id="inp-rot" class="prop-range">
-      </div>
       <div class="btn-row">
-        <button type="button" id="btn-flip" class="prop-btn">Voltear ↔</button>
+        <button type="button" id="btn-lock" class="prop-btn">${item.locked ? '🔓 Desbloquear' : '🔒 Bloquear posición'}</button>
+        ${item.type !== 'connector' ? '<button type="button" id="btn-flip" class="prop-btn">Voltear ↔</button>' : ''}
         <button type="button" id="btn-dup" class="prop-btn">Duplicar</button>
         <button type="button" id="btn-up" class="prop-btn">Subir capa ↑</button>
         <button type="button" id="btn-down" class="prop-btn">Bajar capa ↓</button>
       </div>
-      <button type="button" id="btn-del" class="prop-btn prop-btn-danger">Eliminar elemento</button>
+      <button type="button" id="btn-del" class="prop-btn prop-btn-danger">Eliminar selección</button>
     `;
 
     box.innerHTML = html;
@@ -414,6 +546,7 @@
     bind('inp-textcolor', 'input', (e) => { item.textColor = e.target.value; renderCanvas(); saveLocal(); });
     bind('inp-scale', 'input', (e) => { item.scale = Number(e.target.value); renderCanvas(); e.target.previousElementSibling.lastElementChild.innerText = Math.round(item.scale * 100) + '%'; saveLocal(); });
     bind('inp-rot', 'input', (e) => { item.rotation = Number(e.target.value); renderCanvas(); e.target.previousElementSibling.lastElementChild.innerText = item.rotation + '°'; saveLocal(); });
+    bind('btn-lock', 'click', () => { item.locked = !item.locked; renderAll(); });
     bind('btn-flip', 'click', () => { snapshot(); item.flipX = !item.flipX; renderAll(); });
     bind('btn-dup', 'click', duplicateSelected);
     bind('btn-up', 'click', () => moveLayer(1));
@@ -428,7 +561,6 @@
     saveLocal();
   }
 
-  // Exportar SVG limpio (sin cuadrícula ni recuadro de selección)
   function buildExportSvgString() {
     const clone = svg.cloneNode(true);
     const gl = clone.querySelector('#grid-layer');
@@ -455,15 +587,13 @@
   }
 
   function exportSVG() {
-    const str = buildExportSvgString();
-    downloadBlob(new Blob([str], { type: 'image/svg+xml;charset=utf-8' }), 'diagrama-mr-white.svg');
+    downloadBlob(new Blob([buildExportSvgString()], { type: 'image/svg+xml;charset=utf-8' }), 'diagrama-mr-white.svg');
   }
 
   function exportPNG() {
     const str = buildExportSvgString();
     const img = new Image();
-    const svgBlob = new Blob([str], { type: 'image/svg+xml;charset=utf-8' });
-    const url = URL.createObjectURL(svgBlob);
+    const url = URL.createObjectURL(new Blob([str], { type: 'image/svg+xml;charset=utf-8' }));
     img.onload = () => {
       const canvas = document.createElement('canvas');
       canvas.width = 1640;
@@ -473,31 +603,66 @@
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
       URL.revokeObjectURL(url);
-      canvas.toBlob((blob) => {
-        if (blob) downloadBlob(blob, 'diagrama-mr-white.png');
-      }, 'image/png');
+      canvas.toBlob((blob) => { if (blob) downloadBlob(blob, 'diagrama-mr-white.png'); }, 'image/png');
     };
     img.src = url;
   }
 
-  // Eventos de puntero en lienzo
+  function saveJSON() {
+    const data = JSON.stringify({
+      app: 'Diagramas con Mr. White',
+      practiceTitle: state.practiceTitle,
+      practiceAuthor: state.practiceAuthor,
+      items: state.items
+    }, null, 2);
+    downloadBlob(new Blob([data], { type: 'application/json' }), 'practica.mrwhite.json');
+  }
+
+  function loadJSONFile(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        if (!Array.isArray(parsed.items)) return;
+        snapshot();
+        state.items = parsed.items;
+        state.nextUid = parsed.items.reduce((m, i) => Math.max(m, i.uid || 0), 0) + 1;
+        state.practiceTitle = parsed.practiceTitle || '';
+        state.practiceAuthor = parsed.practiceAuthor || '';
+        document.getElementById('inp-practice-title').value = state.practiceTitle;
+        document.getElementById('inp-practice-author').value = state.practiceAuthor;
+        state.selectedId = null;
+        state.selectedIds = [];
+        renderAll();
+      } catch (e) {}
+    };
+    reader.readAsText(file);
+  }
+
   svg.addEventListener('pointermove', (e) => {
     if (!dragInfo) return;
-    const item = state.items.find(i => i.uid === dragInfo.uid);
-    if (!item) return;
     const pt = getSvgPoint(e.clientX, e.clientY);
-    let nx = dragInfo.origX + (pt.x - dragInfo.startX);
-    let ny = dragInfo.origY + (pt.y - dragInfo.startY);
+    let dx = pt.x - dragInfo.startX;
+    let dy = pt.y - dragInfo.startY;
     if (state.snapGrid) {
-      nx = Math.round(nx / 10) * 10;
-      ny = Math.round(ny / 10) * 10;
+      dx = Math.round(dx / 10) * 10;
+      dy = Math.round(dy / 10) * 10;
     }
-    if (!dragInfo.moved && (Math.abs(nx - item.x) > 1 || Math.abs(ny - item.y) > 1)) {
+    if (!dragInfo.moved && (Math.abs(dx) > 1 || Math.abs(dy) > 1)) {
       snapshot();
       dragInfo.moved = true;
     }
-    item.x = nx;
-    item.y = ny;
+    Object.entries(dragInfo.origins).forEach(([id, orig]) => {
+      const it = state.items.find(x => x.uid === Number(id));
+      if (!it) return;
+      if (it.type === 'connector') {
+        it.x1 = orig.x1 + dx; it.y1 = orig.y1 + dy;
+        it.x2 = orig.x2 + dx; it.y2 = orig.y2 + dy;
+      } else {
+        it.x = orig.x + dx; it.y = orig.y + dy;
+      }
+    });
     renderCanvas();
   });
 
@@ -509,8 +674,24 @@
   });
 
   svg.addEventListener('pointerdown', (e) => {
-    if (e.target === svg || e.target.closest('#grid-layer')) {
+    if (pipeMode) {
+      const pt = getSvgPoint(e.clientX, e.clientY);
+      const px = state.snapGrid ? Math.round(pt.x / 10) * 10 : pt.x;
+      const py = state.snapGrid ? Math.round(pt.y / 10) * 10 : pt.y;
+      if (!pipeStart) {
+        pipeStart = { x: px, y: py };
+      } else {
+        addConnector(pipeStart.x, pipeStart.y, px, py);
+        pipeStart = null;
+        pipeMode = false;
+        document.getElementById('btn-pipe').classList.remove('is-active');
+        document.getElementById('pipe-hint').style.display = 'none';
+      }
+      return;
+    }
+    if (e.target === svg || e.target.closest('#grid-layer') || e.target.closest('#title-layer')) {
       state.selectedId = null;
+      state.selectedIds = [];
       renderSelection();
       renderInspector();
     }
@@ -525,9 +706,19 @@
     else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); deleteSelected(); }
   });
 
-  // Botones de barra superior
   document.getElementById('btn-undo').onclick = undo;
   document.getElementById('btn-redo').onclick = redo;
+  document.getElementById('btn-pipe').onclick = (e) => {
+    pipeMode = !pipeMode;
+    pipeStart = null;
+    e.currentTarget.classList.toggle('is-active', pipeMode);
+    document.getElementById('pipe-hint').style.display = pipeMode ? 'block' : 'none';
+    if (window.innerWidth <= 960 && pipeMode) setMobileView('canvas');
+  };
+  document.getElementById('btn-multi').onclick = (e) => {
+    multiMode = !multiMode;
+    e.currentTarget.classList.toggle('is-active', multiMode);
+  };
   document.getElementById('btn-grid').onclick = (e) => {
     state.showGrid = !state.showGrid;
     e.currentTarget.classList.toggle('is-active', state.showGrid);
@@ -538,22 +729,50 @@
     e.currentTarget.classList.toggle('is-active', state.snapGrid);
   };
   document.getElementById('btn-clear').onclick = clearCanvas;
+  document.getElementById('btn-save-json').onclick = saveJSON;
+  document.getElementById('btn-load-json').onclick = () => document.getElementById('file-load-json').click();
+  document.getElementById('file-load-json').onchange = (e) => { loadJSONFile(e.target.files[0]); e.target.value = ''; };
   document.getElementById('btn-export-png').onclick = exportPNG;
   document.getElementById('btn-export-svg').onclick = exportSVG;
-  document.getElementById('equip-search').addEventListener('input', (e) => {
-    searchQuery = e.target.value;
-    renderLibrary();
-  });
+  document.getElementById('equip-search').addEventListener('input', (e) => { searchQuery = e.target.value; renderLibrary(); });
+  document.getElementById('inp-practice-title').addEventListener('input', (e) => { state.practiceTitle = e.target.value; renderTitleLayer(); saveLocal(); });
+  document.getElementById('inp-practice-author').addEventListener('input', (e) => { state.practiceAuthor = e.target.value; renderTitleLayer(); saveLocal(); });
   document.getElementById('btn-zoom-in').onclick = () => { state.zoom = Math.min(1.8, +(state.zoom + 0.15).toFixed(2)); applyZoom(); };
   document.getElementById('btn-zoom-out').onclick = () => { state.zoom = Math.max(0.6, +(state.zoom - 0.15).toFixed(2)); applyZoom(); };
-  document.querySelectorAll('.mobile-tab-btn').forEach(b => {
-    b.onclick = () => setMobileView(b.dataset.view);
-  });
+  document.querySelectorAll('.mobile-tab-btn').forEach(b => { b.onclick = () => setMobileView(b.dataset.view); });
   document.getElementById('mq-props').onclick = () => setMobileView('inspector');
   document.getElementById('mq-dup').onclick = duplicateSelected;
   document.getElementById('mq-del').onclick = deleteSelected;
 
-  // Inicialización
+  // PWA Install
+  let deferredInstallPrompt = null;
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstallPrompt = e; });
+  document.getElementById('btn-install-pwa').onclick = () => {
+    const tipBox = document.getElementById('install-tip-box');
+    const tipText = document.getElementById('install-tip-text');
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if (isStandalone) {
+      tipText.innerText = 'La aplicación ya está instalada en tu dispositivo.';
+      tipBox.style.display = 'flex';
+      return;
+    }
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      deferredInstallPrompt.userChoice.then(() => { deferredInstallPrompt = null; });
+      return;
+    }
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+    tipText.innerText = isIOS
+      ? 'En Safari toca Compartir (□↑) y luego "Agregar a inicio".'
+      : 'En tu navegador abre el menú (⋮) y toca "Instalar aplicación" o "Agregar a pantalla principal".';
+    tipBox.style.display = 'flex';
+  };
+  document.getElementById('btn-close-tip').onclick = () => { document.getElementById('install-tip-box').style.display = 'none'; };
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}); });
+  }
+
   applyZoom();
   renderLibrary();
   if (!loadLocal()) {

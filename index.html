@@ -4,6 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Diagramas con Mr. White — Editor de Laboratorio</title>
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Mr. White">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+  <link rel="apple-touch-icon" href="/icon-192.png">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -14,18 +22,28 @@
         <div class="brand-title">Diagramas con Mr. White</div>
         <div class="brand-sub">Laboratorio Digital Gratuito</div>
       </div>
+      <button type="button" id="btn-install-pwa" class="install-mini-btn" title="Instalar aplicación">⬇ Instalar</button>
     </div>
 
     <div class="toolbar-actions">
       <button type="button" id="btn-undo" class="tb-btn" title="Deshacer (Ctrl+Z)">↶ Deshacer</button>
       <button type="button" id="btn-redo" class="tb-btn" title="Rehacer (Ctrl+Y)">↷ Rehacer</button>
+      <button type="button" id="btn-pipe" class="tb-btn" title="Trazar manguera entre 2 puntos">〰 Manguera</button>
+      <button type="button" id="btn-multi" class="tb-btn" title="Selección múltiple / Mover grupo">☑ Grupo</button>
       <span class="tb-sep"></span>
       <button type="button" id="btn-grid" class="tb-btn is-active" title="Mostrar cuadrícula">Cuadrícula</button>
       <button type="button" id="btn-snap" class="tb-btn is-active" title="Ajustar a cuadrícula">Imán</button>
       <button type="button" id="btn-clear" class="tb-btn tb-btn-danger" title="Limpiar lienzo">Limpiar</button>
       <span class="tb-sep"></span>
+      <button type="button" id="btn-save-json" class="tb-btn" title="Guardar archivo editable (.json)">💾 Guardar</button>
+      <button type="button" id="btn-load-json" class="tb-btn" title="Abrir archivo editable (.json)">📂 Abrir</button>
+      <input type="file" id="file-load-json" accept=".json" style="display:none;">
       <button type="button" id="btn-export-svg" class="tb-btn tb-btn-primary">⬇ SVG</button>
       <button type="button" id="btn-export-png" class="tb-btn tb-btn-success">⬇ PNG</button>
+    </div>
+    <div id="install-tip-box" class="install-tip" style="display:none;width:100%;">
+      <span id="install-tip-text"></span>
+      <button type="button" id="btn-close-tip" style="background:none;border:none;color:#94a3b8;font-weight:900;cursor:pointer;">×</button>
     </div>
   </header>
 
@@ -48,6 +66,11 @@
 
     <!-- CENTRO: LIENZO SVG -->
     <section class="canvas-stage">
+      <div class="practice-bar">
+        <input type="text" id="inp-practice-title" class="practice-input" placeholder="Título de la práctica (opcional)">
+        <input type="text" id="inp-practice-author" class="practice-input" placeholder="Nombre del alumno (opcional)">
+      </div>
+      <div id="pipe-hint" class="pipe-hint" style="display:none;">Modo Manguera: toca o haz clic en el punto de inicio y luego en el punto final.</div>
       <div class="canvas-paper" id="canvas-paper">
         <svg id="lab-svg" viewBox="0 0 820 540" xmlns="http://www.w3.org/2000/svg">
           <defs>
@@ -62,6 +85,7 @@
           <g id="grid-layer">
             <rect width="820" height="540" fill="url(#big-grid)"/>
           </g>
+          <g id="title-layer"></g>
           <g id="items-layer"></g>
           <g id="selection-layer"></g>
         </svg>
